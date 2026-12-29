@@ -48,7 +48,7 @@ export const DEFAULT_REST_BASE_URL = 'https://blackboard.hcmiu.edu.vn';
 export const DEFAULT_TOKEN_PATH = '/learn/api/public/v1/oauth2/token';
 export const DEFAULT_TOKEN_SKEW_SECONDS = 60;
 const DEFAULT_TIMEOUT_MS = 20_000;
-const DEFAULT_USER_AGENT = '@hcmiu-stacks/blackboard/0.1 (synthetic tests; no live probing)';
+const DEFAULT_USER_AGENT = '@hcmiu/blackboard/0.1 (synthetic tests; no live probing)';
 
 export interface BlackboardRestClientOptions {
   baseUrl?: string;

@@ -30,7 +30,7 @@ export const DEFAULT_BLACKBOARD_BASE_URL = 'https://blackboard.hcmiu.edu.vn';
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_REDIRECTS = 5;
 const HTML_ACCEPT = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
-const DEFAULT_USER_AGENT = '@hcmiu-stacks/blackboard/0.1 (synthetic tests; no live probing)';
+const DEFAULT_USER_AGENT = '@hcmiu/blackboard/0.1 (synthetic tests; no live probing)';
 
 export interface BlackboardClientOptions {
   baseUrl?: string;

@@ -1,6 +1,6 @@
 # GLOSSARY
 
-Vocabulary shared across `@hcmiu-stacks/edusoft`, `@hcmiu-stacks/blackboard`, tests, and documentation.
+Vocabulary shared across `@hcmiu/edusoft`, `@hcmiu/blackboard`, tests, and documentation.
 
 ## Evidence and safety terms
 

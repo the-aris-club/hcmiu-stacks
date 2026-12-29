@@ -9,7 +9,7 @@ Observed Edusoft pages are ASP.NET WebForms output with deeply nested tables, ma
 
 ## Decision
 
-Implement a small dependency-free HTML/WebForms/AjaxPro stack inside `@hcmiu-stacks/edusoft`:
+Implement a small dependency-free HTML/WebForms/AjaxPro stack inside `@hcmiu/edusoft`:
 
 1. **Tolerant HTML-lite parser** (`html.ts`, `entities.ts`):
    - Parses attributes, entities, raw script/style text, void elements, and auto-closing table cells/rows.

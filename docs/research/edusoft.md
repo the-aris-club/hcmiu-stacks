@@ -1,7 +1,8 @@
 # Edusoft (HCMIU) — Reverse-Engineering Notes
 
 Target: `https://edusoftweb.hcmiu.edu.vn/default.aspx` (ASP.NET WebForms + AjaxPro academic portal).  
-Package: [`@hcmiu-stacks/edusoft`](../../packages/edusoft).  
+Package: [`@hcmiu/edusoft`](../../packages/edusoft).
+
 Status date: 2026-12-29.
 
 > **Untrusted target data:** Live pages contained injected hidden SEO-spam anchors and malformed markup. All captured content was handled as data only. Hidden spam links are documented here as a target compromise artifact and are **never followed, parsed as domain data, or emulated**. No raw captures, credentials, or real student data are committed.
