@@ -11,8 +11,8 @@ This is an independent research and interoperability project. It is not affiliat
 
 | Package | What it does |
 | --- | --- |
-| [`@hcmiu-stacks/edusoft`](packages/edusoft) | Cookie-jar HTTP session, tolerant HTML parser, WebForms/AjaxPro protocol helpers, page parsers, registration configuration/catalog/39-field decision engine, orchestration client, and an ASP.NET WebForms/AjaxPro-compatible synthetic emulator. |
-| [`@hcmiu-stacks/blackboard`](packages/blackboard) | Public landing/login/guest/catalog client with nonce handling and session-cookie transport, OAuth2 client-credentials REST client with paging and typed wrappers, RestException parsing, and a synthetic Blackboard Learn emulator exposing the observed public flow and `/learn/api/public/v1|v3` endpoints. |
+| [`@hcmiu/edusoft`](packages/edusoft) | Cookie-jar HTTP session, tolerant HTML parser, WebForms/AjaxPro protocol helpers, page parsers, registration configuration/catalog/39-field decision engine, orchestration client, and an ASP.NET WebForms/AjaxPro-compatible synthetic emulator. |
+| [`@hcmiu/blackboard`](packages/blackboard) | Public landing/login/guest/catalog client with nonce handling and session-cookie transport, OAuth2 client-credentials REST client with paging and typed wrappers, RestException parsing, and a synthetic Blackboard Learn emulator exposing the observed public flow and `/learn/api/public/v1|v3` endpoints. |
 
 ## Documentation
 
@@ -34,8 +34,8 @@ The root scripts are Turbo tasks:
 
 ```bash
 bun run test                 # turbo run test (builds, then runs Bun tests)
-bun run test --filter=@hcmiu-stacks/edusoft
-bun run test --filter=@hcmiu-stacks/blackboard
+bun run test --filter=@hcmiu/edusoft
+bun run test --filter=@hcmiu/blackboard
 ```
 
 Package-level shortcuts:
@@ -65,7 +65,7 @@ These credentials exist only in the emulators and are fake.
 ### In-memory usage
 
 ```ts
-import { EdusoftClient, EdusoftEmulator } from '@hcmiu-stacks/edusoft';
+import { EdusoftClient, EdusoftEmulator } from '@hcmiu/edusoft';
 
 const emulator = new EdusoftEmulator();
 const server = emulator.start({ port: 0 });
@@ -82,7 +82,7 @@ try {
 ```
 
 ```ts
-import { BlackboardEmulator, BlackboardRestClient } from '@hcmiu-stacks/blackboard';
+import { BlackboardEmulator, BlackboardRestClient } from '@hcmiu/blackboard';
 
 const emulator = new BlackboardEmulator({ pageLimit: 2 });
 const server = emulator.start({ port: 0 });

@@ -9,7 +9,7 @@ HCMIU Blackboard exposes at least three distinct surfaces: a custom public landi
 
 ## Decision
 
-Split `@hcmiu-stacks/blackboard` into explicit layers:
+Split `@hcmiu/blackboard` into explicit layers:
 
 1. **Public web client** (`public-client.ts`, `pages/login.ts`, `pages/catalog.ts`):
    - Parses the HCMIU landing and `/webapps/login/` login forms, including the rotating `blackboard.platform.security.NonceUtil.nonce`, hidden `action`/`new_loc`, and `#loginErrorMessage`.

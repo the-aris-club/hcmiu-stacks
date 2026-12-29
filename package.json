@@ -14,8 +14,8 @@
     "test": "turbo run test"
   },
   "dependencies": {
-    "@hcmiu-stacks/blackboard": "workspace:*",
-    "@hcmiu-stacks/edusoft": "workspace:*"
+    "@hcmiu/blackboard": "workspace:*",
+    "@hcmiu/edusoft": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

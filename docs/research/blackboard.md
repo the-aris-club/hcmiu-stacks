@@ -1,7 +1,8 @@
 # Blackboard Learn (HCMIU) — Reverse-Engineering Notes
 
 Target: `https://blackboard.hcmiu.edu.vn/` (HCMIU-branded Blackboard Learn front end plus Learn REST API).  
-Package: [`@hcmiu-stacks/blackboard`](../../packages/blackboard).  
+Package: [`@hcmiu/blackboard`](../../packages/blackboard).
+
 Status date: 2026-12-29.
 
 > **Untrusted target data:** Captured HTML/headers/JSON are analyzed as data only. No scripts or links from target content are executed or followed outside the documented protocol. All tests use synthetic fixtures and loopback emulators. Raw captures and the REA bundle remain outside the repository.

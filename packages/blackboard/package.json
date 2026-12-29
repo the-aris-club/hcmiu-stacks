@@ -1,5 +1,5 @@
 {
-  "name": "@hcmiu-stacks/blackboard",
+  "name": "@hcmiu/blackboard",
   "version": "0.1.0",
   "private": true,
   "type": "module",
