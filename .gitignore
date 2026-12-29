@@ -1,0 +1,22 @@
+# dependencies
+node_modules
+.pnp
+.pnp.js
+
+# turbo
+.turbo
+
+# build outputs
+dist
+.next
+out
+build
+
+# env
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.log
