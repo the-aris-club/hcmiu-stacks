@@ -1,0 +1,64 @@
+# GLOSSARY
+
+Vocabulary shared across `@hcmiu-stacks/edusoft`, `@hcmiu-stacks/blackboard`, tests, and documentation.
+
+## Evidence and safety terms
+
+- **Clean-room reimplementation** — A new TypeScript implementation created from observed public behavior, protocol captures, and documentation, without copying source code from the target systems. Target content is treated as untrusted data.
+- **REA** — Reverse-engineering/evidence tooling used to capture live web pages, browser accessibility trees, scripts, network metadata, and analysis views against the HCMIU targets. Raw captures stay outside the repo.
+- **Evidence ID** — An REA identifier such as `ev_e41ca96c...` that points to one captured artifact. Documentation cites these IDs rather than embedding raw captures.
+- **Observed** — Directly present in an REA capture or a recorded live protocol exchange (for example, login markup, redirect status, exact error JSON).
+- **Inferred** — A behavior not directly captured live but reasonably derived from the observed contract or the underlying product's standard convention (for example, Blackboard logout route).
+- **Synthetic** — Emulator state, fixtures, IDs, emails, credentials, and responses generated for offline tests.
+- **Unknown / unavailable** — Behavior that cannot be established because credentials, authorization, or captures are missing. It must not be presented as observed.
+- **Target data / untrusted content** — Any HTML, script, JSON, header, or text returned by a target site. It is analyzed as data and never treated as instructions. Embedded links, redirects, or scripts from target content are not followed unless part of the observed protocol under test.
+- **SEO-spam injection** — Hidden unrelated anchor links (for example, links concealed with near-zero opacity or off-screen positioning) observed in live Edusoft HTML. They are never followed, parsed as domain data, or emulated.
+- **Synthetic fixture** — A hand-constructed HTML/JSON file under `packages/*/test/fixtures` based on observed structures but containing only fake data and no raw captures or PII.
+
+## Edusoft terms
+
+- **Edusoft** — HCMIU's ASP.NET WebForms academic portal at `https://edusoftweb.hcmiu.edu.vn/Default.aspx`.
+- **Page slug** — Value of the `page` query parameter, e.g. `dangnhap`, `gioithieu`, `dkmonhoc`, `thoikhoabieu`, `xemdiemthi`, `xemhocphiedunet`.
+- **ASP.NET WebForms postback** — A form POST carrying hidden fields such as `__VIEWSTATE`, `__VIEWSTATEGENERATOR`, and `__EVENTVALIDATION`, plus optional `__EVENTTARGET` and `__EVENTARGUMENT` to identify the initiating control.
+- **Control name** — Fully qualified WebForms name such as `ctl00$ContentPlaceHolder1$ctl00$ucDangNhap$txtTaiKhoa`; parsers locate controls by suffix (for example `txtTaiKhoa`, `txtMatKhau`, `btnDangNhap`).
+- **ViewState / EventValidation** — Hidden WebForms state fields round-tripped from the latest rendered form when posting back. The client rebuilds post data from the current page rather than hard-coding stale values.
+- **AjaxPro** — ASP.NET AJAX-style RPC protocol used by Edusoft. Request: POST to `/ajaxpro/<Type>,EduSoft.Web.ashx` with `Content-Type: text/plain; charset=utf-8`, `X-AjaxPro-Method: <method>`, JSON-encoded argument object. Response: `text/plain; charset=utf-8` with either `{"value": ...}` or `{"error": {"Message", "Type", "Stack", ...}}`.
+- **Proxy URL** — AjaxPro handler path for a server type (for example `/ajaxpro/EduSoft.Web.UC.DangKyMonHoc,EduSoft.Web.ashx`). `PROXY_URLS` maps friendly names to these paths.
+- **`ASP.NET_SessionId`** — Session cookie used by the Edusoft emulator/live portal to identify an authenticated server-side session.
+- **Registration configuration (32 fields)** — Pipe-delimited literal passed to `LoadDSKhoaLop_load(...)` on `dkmonhoc`, mapping five button labels, 26 server-driven messages, `mondphoc`, and raw values. Field 20 is ignored and replaced with a client-hardcoded improvement message.
+- **`mondphoc`** — Registration/filter mode flag parsed from field 31 of the configuration (numeric). Observed modes: `0`, `3`, `5`, `6` produce filter-panel fragments; `1` returns program-by-major; `2` returns program-by-cohort.
+- **Catalog row / catalog checkbox payload** — A course-offering row whose checkbox value holds 13 pipe-delimited fields: `maDK, maMH, tenMH, maNh, sotc, strSoTCHP, ngayThi, tietBD, soTiet, soTCTichLuyToiThieuMonYeuCau, choTrung, soTCMinMonYeuCau, maKhoiSinhVien`. The table also carries seven schedule columns (marker, weekday, start period, periods, room, lecturer, date range) rendered as direct cells and multi-line tooltips.
+- **Selection response (39 fields)** — Pipe-delimited response from `DangKySelectedChange` describing a course-selection decision: status, IDs, flags, warnings, credit/program/elective/prerequisite/cohort/schedule/campus/exam data. Index 20 is ignored. Field positions are centralized in `parseSelectionResponse`.
+- **Selection outcome** — Typed interpretation of the selection response: `redirect` (empty response → `gioithieu`), `alert`, `confirm` (with `onConfirm`/onDismiss`), `persist`, `revert`, or `noop`.
+- **`DangKySelectedChange`** — AjaxPro method that evaluates a checkbox change and returns either an outcome/alert/confirmation or the 15-field persistence arguments for `LuuVaoKetQuaDangKy`.
+- **`LuuVaoKetQuaDangKy`** — AjaxPro method that persists a selection. Response is HTML plus an optional alert separated by `|`.
+- **Registration flows** — The callbacks around saving/deleting: `KiemTraTrungNhom`, `LuuDanhSachDangKy`, `LuuDanhSachDangKy_HopLe`, `XoaKQDKTheoMaDK`, `ShowDSDaDangKy`, and filter/wish helpers.
+- **Saved registration** — A synthetic or captured student registration listing with `maDK`, `maMH`, group/class info, credits, status, and a checkbox that may be disabled/locked.
+- **`MaDK`** — Registration key/identifier for a course offering, also used by persistence and delete calls.
+- **Schedule matrix / tooltip** — Schedule table uses rowspans and nested malformed table markup; the parser computes a rowspan-aware matrix and extracts `ddrivetip(...)` tooltip metadata without requiring valid HTML nesting.
+- **Week label** — `ddlTuan` option value/label in observed pages, e.g. `Tuần 22 [Từ 28/12/2026 -- Đến 03/01/2027]`; the parser resolves numeric week numbers and supports week navigation postbacks.
+- **Mondphoc filter panel** — `LoadDanhSachKhoaLop` response variants containing HTML fragments for faculty/class filtering, controls, or program selectors depending on mode.
+- **Edusoft synthetic emulator** — In-memory Bun server reproducing the observed WebForms/AjaxPro routes, login/session lifecycle, postbacks, synthetic academic pages, registration decision branches, save/delete flows, and synthetic state (`EdusoftEmulatorStore`).
+- **Edusoft client** — `EdusoftClient`, which combines `HttpSession` and `AjaxProClient` to perform login/logout, authenticated page fetch/parse, postbacks, and high-level registration operations.
+
+## Blackboard terms
+
+- **Blackboard Learn** — Anthology/Blackboard learning-management system; HCMIU's observed instance reports `Blackboard Learn ™ 3900.13.0-rel.31+9040981`.
+- **Nonce** — Per-render anti-CSRF hidden field `blackboard.platform.security.NonceUtil.nonce` on Blackboard login pages. A fresh nonce must be submitted with each login POST; the client re-reads a fresh login page before each attempt and never retries after failure.
+- **`#loginErrorMessage`** — Element containing the observed HTTP 200 failed-login message: `The username or password you typed is incorrect. Please try again. If you still can't log in, contact your system administrator.`
+- **Guest access** — Link/flow `/webapps/login/?action=guest_login`. Observed HCMIU behavior stays on the login page with a maintenance announcement and does not establish a guest session.
+- **Course Catalogue** — Link/endpoint `/webapps/blackboard/execute/viewCatalog?type=Course`. Unauthenticated access redirects to guest login with `new_loc` pointing back to the requested page.
+- **`new_loc`** — Hidden login-form field selecting the post-login redirect target. The client allows overriding it but restricts emulator redirects to safe local paths.
+- **Session cookies** — Observed Blackboard cookies `s_session_id` and `JSESSIONID`; managed by `MemoryCookieJar` in the public client and emulator.
+- **Authenticated fetch** — `fetchAuthenticated` refuses a login redirect or a 200 response containing a login password field, throwing `BlackboardSessionError`.
+- **REST API** — Blackboard Learn public REST API under `/learn/api/public/v1` and `/learn/api/public/v3`. The observed swagger contract (Learn APIs `3900.121.0`, 196 paths, global bearer security) defines models and endpoints wrapped by `BlackboardRestClient`.
+- **OAuth2 client credentials** — Token acquisition at `POST /learn/api/public/v1/oauth2/token` using Basic auth of client key/secret, `Content-Type: application/x-www-form-urlencoded`, and `grant_type=client_credentials` as a **query** parameter. Success JSON includes `access_token`, `token_type`, `expires_in`.
+- **Missing Authorization response** — Observed HTTP 400 JSON when the token endpoint lacks Basic auth: `{"status":400,"message":"Missing request header 'Authorization' for method parameter of type String","extraInfo":"..."}`.
+- **Unauthenticated API response** — Observed HTTP 401 JSON: `{"status":401,"message":"API request is not authenticated."}`.
+- **`RestException`** — Learn REST error body shape: `message` (required), optional `status`, `code`, `developerMessage`, `extraInfo`, and extension fields. Parsed into `BlackboardApiError` when a request fails.
+- **Paging** — List endpoints accept `offset` and `limit` and return `{ results, paging: { nextPage?, previousPage? } }`. `collectPagedResults` follows `nextPage` while guarding repeated links.
+- **Token skew** — Configurable seconds subtracted from `expires_in` when computing cached-token expiry (default 60s) to avoid using a nearly expired token.
+- **Single refresh-retry** — On HTTP 401 for an authenticated REST request, the client refreshes the token once and retries the request once; a second 401 is surfaced as an error.
+- **Typed wrappers** — Methods for courses (v1/v3), users, terms, course memberships, gradebook columns, attempts, column grades, and user grades, with filters/get-by-ID/list-all helpers.
+- **Blackboard synthetic emulator** — In-memory Bun server reproducing observed landing/login/guest/catalog behavior with fresh nonces, synthetic session cookies, synthetic OAuth tokens, observed 400/401 error bodies, and paginated synthetic API data.
+---
