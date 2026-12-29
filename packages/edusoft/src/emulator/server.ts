@@ -24,6 +24,7 @@ import {
   renderLayout,
   renderLoginPage,
   renderMidtermExamsPage,
+  renderNotificationsPage,
   renderPageForSlug,
   renderProfilePage,
   renderPrerequisitesPage,
@@ -225,7 +226,10 @@ export class EdusoftEmulator {
     if (slug === 'sohocphi' || slug === 'xemhocphi') {
       return redirectResponse('/Default.aspx?page=xemhocphiedunet');
     }
-    const page = renderPageForSlug(slug, student, this.store, {});
+    const page = renderPageForSlug(slug, student, this.store, {
+      id: url.searchParams.get('id') ?? '',
+      type: url.searchParams.get('type') ?? '',
+    });
     return htmlResponse(page.html, { cookie: newCookie });
   }
 
@@ -273,10 +277,11 @@ export class EdusoftEmulator {
     const slug = (url.searchParams.get('page') ?? 'gioithieu').toLowerCase();
     const cookie = newCookie;
 
-    if (target.endsWith('lbtnChangePass') || target.endsWith('lbtnThongBao')) {
-      const studentNow = this.getStudentForSession(authSession) ?? student;
-      const body = renderProfilePage(studentNow).replace('</body>', '</body>');
-      return htmlResponse(body, { cookie });
+    if (target.endsWith('lbtnChangePass')) {
+      return redirectResponse('/Default.aspx?page=thaydoittcn', cookie);
+    }
+    if (target.endsWith('lbtnThongBao')) {
+      return redirectResponse('/Default.aspx?page=xemthongbao', cookie);
     }
 
     if (slug === 'thoikhoabieu') {
@@ -334,6 +339,28 @@ export class EdusoftEmulator {
     }
 
     if (slug === 'thaydoittcn') {
+      if (target.endsWith('btnTDMKhau')) {
+        return htmlResponse(renderProfilePage(student, undefined, { mode: 'password' }), { cookie });
+      }
+      if (formWasSubmitted(form, 'btnHuyBo')) {
+        return htmlResponse(renderProfilePage(student), { cookie });
+      }
+      const currentPassword = formValueBySuffix(form, 'txtMKHienTai');
+      const newPassword = formValueBySuffix(form, 'txtMKMoi');
+      const confirmPassword = formValueBySuffix(form, 'txtXacNhanMK');
+      if (currentPassword !== undefined || newPassword !== undefined || confirmPassword !== undefined) {
+        if (formWasSubmitted(form, 'btnLuuLai')) {
+          if (currentPassword !== student.password) {
+            return htmlResponse(renderProfilePage(student, 'Mật khẩu hiện tại không đúng', { mode: 'password' }), { cookie });
+          }
+          if (!newPassword || !confirmPassword || newPassword !== confirmPassword) {
+            return htmlResponse(renderProfilePage(student, 'Xác nhận mật khẩu không khớp', { mode: 'password' }), { cookie });
+          }
+          student.password = newPassword;
+          return htmlResponse(renderProfilePage(student, 'Đổi mật khẩu thành công'), { cookie });
+        }
+        return htmlResponse(renderProfilePage(student, undefined, { mode: 'password' }), { cookie });
+      }
       if (formWasSubmitted(form, 'btnLuuLai')) {
         const phone1 = formValueBySuffix(form, 'txtDT1');
         const phone2 = formValueBySuffix(form, 'txtDT2');
@@ -373,7 +400,10 @@ export class EdusoftEmulator {
       return htmlResponse(page.html, { cookie });
     }
 
-    const fallback = renderPageForSlug(slug, student, this.store, {});
+    const fallback = renderPageForSlug(slug, student, this.store, {
+      id: url.searchParams.get('id') ?? '',
+      type: url.searchParams.get('type') ?? '',
+    });
     const html = fallback.message
       ? renderLayout({ title: slug, slug, student, body: '<div id="content"><p>' + fallback.message + '</p></div>' })
       : fallback.html;
@@ -526,4 +556,4 @@ function renderScheduleGridForPrint(store: EdusoftEmulatorStore): string {
 }
 
 export { EdusoftEmulatorStore, fullControl };
-export { renderMidtermExamsPage, renderPrerequisitesPage, renderFeedbackPage, renderFinalExamsPage, renderGradesPage, renderSchedulePage, renderCurriculumPage, renderTuitionPage, renderProfilePage };
+export { renderMidtermExamsPage, renderNotificationsPage, renderPrerequisitesPage, renderFeedbackPage, renderFinalExamsPage, renderGradesPage, renderSchedulePage, renderCurriculumPage, renderTuitionPage, renderProfilePage };

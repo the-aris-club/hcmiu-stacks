@@ -7,7 +7,7 @@ Status date: 2026-12-29.
 
 > **Untrusted target data:** Captured HTML/headers/JSON are analyzed as data only. No scripts or links from target content are executed or followed outside the documented protocol. All tests use synthetic fixtures and loopback emulators. Raw captures and the REA bundle remain outside the repository.
 
-> **Authentication boundary:** Blackboard authenticated UI and authenticated REST credentials were unavailable. A single failed live web-login attempt was made and was not retried or brute-forced. Behaviors that could not be observed live are explicitly marked **inferred/synthetic** below.
+> **Authentication boundary:** No valid Blackboard-specific credentials or REST API key/secret were available. One live web-login attempt was made with the stored HCMIU student portal credential; it returned the observed invalid-credentials page and was not retried, varied, or brute-forced. Blackboard authenticated UI, authenticated REST, and live logout therefore remain **inferred/synthetic** below.
 
 ## 1. Evidence index (REA)
 
@@ -17,6 +17,10 @@ Status date: 2026-12-29.
 | Learn login page `/webapps/login/` | `ev_f37c3fb443b6091572b5493d6c0ac6ca8789265581587fcce6f41132d95291e6` | `ev_ba5c40605d84433f94756fe82bdc1e0ed4d98e6c0cc23acb99f59ca43ea4f0a5` | Login form structure, fresh per-render nonce, maintenance announcement, links. |
 | Guest-login flow | `ev_645414195eb1352d4b03699849b3531db68ffbed1eabb0759b6729b8a528b531` | `ev_ec4d6a852fed1892f2b870232b35f3a87f2f3afea4175f32570ceee778eb81ee` | Unauthenticated catalog redirect target; guest login returns login page with maintenance notice and no guest session. |
 | Root browser scenario | `ev_47f979335febef71ad38896d10f07142f9a5de4de99609a53fd768169d39f2fe` | `ev_027387fbf9b4413b740df5660bfe1aa86e277542ada281a38460cd13d51b5c28` | Supplementary browser capture of root landing. |
+| Landing recapture (2026-12-29) | `ev_83b5bc91460c8f86fa1af30f71b6bb69397474bb04a2e91bace8e9fd541be41b` | `ev_68294287e3bf04467221442ee2bdb9d2b0a42afb795344442da69d563c5a51b5` | Fresh public capture of `/` with custom shell, login form/nonce, links, announcements, cookies, headers. |
+| Learn login recapture | `ev_520b24e6e50a0420bb67ecb1d35612700b29dae5c365d57b723a72a766cc5a75` | `ev_53a491fe217753f9443e7859a7678b8076d8736df7c219dcea699e374f3c773f` | Fresh `/webapps/login/` render and per-render nonce. |
+| Guest-login direct | `ev_74aa4ef6c3647a344e8e7c7b857fd2c5896829b38509313b5946f8c9dfb98a1b` | `ev_c551857b25f4e61ca0a8590ab3ad9e0b177e42a32c150f72742af01a247e84c5` | Direct `?action=guest_login` still returns login page + maintenance notice, no guest session. |
+| Catalog redirect → guest login with `new_loc` | `ev_34860ec3cef24f0e8054eafc999b1c0d39d946b822310ca54317e6245cf598dd` | `ev_ef9ff584a38bab615ade194db450d6378bd10597504076e335726973c9bc0e14` | Unauthenticated `viewCatalog?type=Course` redirect target preserves requested catalog in `new_loc`. |
 
 REST-specific observations came from a local Learn API swagger capture (version `3900.121.0`, 196 paths, global bearer security) and live unauthenticated token/API requests recorded during investigation. Those REST facts do not have dedicated records in the exported REA bundle and are therefore identified by source rather than assigned REA Evidence IDs.
 
@@ -51,6 +55,7 @@ Observed on `/` (`ev_e41ca9...` / view `ev_ef04cc...`) and `/webapps/login/` (`e
 ### 2.3 Login attempt and failure
 
 - `buildLoginFormBody` submits hidden form fields (preserving nonce/action/new_loc semantics), credentials, and the submit control. `newLocation` can override the hidden `new_loc` value.
+- The single live login attempt used the stored Edusoft student credential (the only credential available) and returned the failure below; no retry or credential variants were attempted.
 - The observed failed login response is **HTTP 200** containing `#loginErrorMessage` with the exact text:
   > `The username or password you typed is incorrect. Please try again. If you still can't log in, contact your system administrator.`
 - The failed page contains a fresh nonce. The client throws `BlackboardLoginError('INVALID_CREDENTIALS', ...)` and performs **no retry**. The live session's single failed attempt was recorded during investigation; raw captures are not committed.
@@ -58,8 +63,8 @@ Observed on `/` (`ev_e41ca9...` / view `ev_ef04cc...`) and `/webapps/login/` (`e
 
 ### 2.4 Catalog and guest access
 
-- Observed unauthenticated `GET /webapps/blackboard/execute/viewCatalog?type=Course` returns **302** with `Location: /webapps/login/?action=guest_login&new_loc=...` where `new_loc` encodes the requested catalog URL.
-- Following guest login returns the login page with the maintenance announcement and **no guest session** (observed; `ev_645414...` / view `ev_ec4d6a...`). The client reports `granted: false`, `maintenanceNotice`, and the login page parse.
+- Observed unauthenticated `GET /webapps/blackboard/execute/viewCatalog?type=Course` returns **302** with `Location: /webapps/login/?action=guest_login&new_loc=...` where `new_loc` encodes the requested catalog URL (recaptured in `ev_34860e...` / view `ev_ef9ff5...`).
+- Following guest login returns the login page with the maintenance announcement and **no guest session** (observed; `ev_645414...` / view `ev_ec4d6a...` and recaptured in `ev_74aa4e...` / view `ev_c55185...`). The client reports `granted: false`, `maintenanceNotice`, and the login page parse.
 - **Inferred / synthetic:** authenticated catalog table markup (columns `Course ID / Title / Description / Instructors`, rows with course links) was not captured. `parseCatalogPage` tolerantly parses any table with a `catalogTable`/catalog-like id/class and those headers; the emulator renders a synthetic authenticated catalog.
 
 ### 2.5 Logout
@@ -154,8 +159,9 @@ From the local swagger capture (Learn APIs `3900.121.0`, 196 paths, global beare
 | Landing page, login form action/fields/nonce, fresh nonce, links/headings, maintenance notice | Observed (REA `/`, `/webapps/login/`) |
 | Cookies `s_session_id`/`JSESSIONID`, product/appserver headers | Observed (REA root) |
 | Failed login HTTP 200 + `#loginErrorMessage` text + fresh nonce | Observed in single live login attempt; constant in source/tests; no retries |
-| Unauthenticated catalog redirect + guest-login maintenance/no session | Observed (REA guest flow + live redirect) |
-| Login success redirect, authenticated catalog markup, logout endpoint | Inferred/synthetic (not captured live) |
+| Unauthenticated catalog redirect + guest-login maintenance/no session | Observed (REA guest flow, redirect recapture + live redirect) |
+| Login success redirect, authenticated catalog markup, logout endpoint | Inferred/synthetic (blocked: single live attempt failed; no valid Blackboard credentials) |
+| Authenticated live functionality (courses, grades, content, logout) | Blocked/unavailable; no retries or brute force |
 | Token endpoint mechanics, missing-Authorization 400, REST 401, RestException, paging/swagger schema | Observed from local swagger capture + unauthenticated live protocol observations |
 | Token caching/skew/single-flight/401 retry, synthetic error variants, wrapper convenience behavior | Inferred + synthetic tests |
 | Authenticated live REST data (courses/users/grades) | Unavailable / synthetic emulator only |

@@ -158,8 +158,24 @@ describe('WebForms helpers', () => {
 
   test('parses menu links case-insensitively and ignores non-page links', () => {
     const menu = parseMenuLinks(fixture('home.html'));
-    expect(menu.map((link) => link.slug)).toEqual(['gioithieu', 'dkmonhoc', 'thoikhoabieu', 'xemhocphi', 'xemdiemthi', 'danhsachthongtin']);
-    expect(menu.some((link) => link.href === '/synthetic-spam-target')).toBe(false);
+    expect(menu.map((link) => link.slug)).toEqual([
+      'gioithieu',
+      'dkmonhoc',
+      'thoikhoabieu',
+      'xemlichthi',
+      'xemlichthigk',
+      'xemhocphi',
+      'xemdiemthi',
+      'ctdtkhoisv',
+      'xemmontienquyet',
+      'thaydoittcn',
+      'ykiensinhvien',
+      'hddt',
+      'thongtinsp',
+      'chitietthongtin',
+      'danhsachthongtin',
+    ]);
+    expect(menu.some((link) => link.href.includes('0123456789abcdef'))).toBe(false);
   });
 });
 

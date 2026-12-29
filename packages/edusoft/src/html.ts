@@ -255,6 +255,27 @@ export function elementText(element: HtmlElement): string {
   return cleanText(textContent(element));
 }
 
+/**
+ * Detects injected hidden markup (observed on live Edusoft pages as a
+ * low-opacity, one-pixel-high container carrying SEO-spam anchors). Hidden
+ * elements are treated as untrusted presentation noise, never as domain data.
+ */
+export function isHiddenElement(element: HtmlElement): boolean {
+  let current: HtmlElement | null = element;
+  while (current) {
+    if (Object.prototype.hasOwnProperty.call(current.attrs, 'hidden')) return true;
+    if ((current.attrs['aria-hidden'] ?? '').toLowerCase() === 'true') return true;
+    const style = (current.attrs.style ?? '').toLowerCase().replace(/\s+/g, '');
+    if (style) {
+      if (style.includes('display:none') || style.includes('visibility:hidden')) return true;
+      if (/(?:^|;)opacity:0(?:\.0+)?(?:;|$)/.test(style)) return true;
+      if (style.includes('overflow:hidden') && style.includes('height:1px')) return true;
+    }
+    current = current.parent;
+  }
+  return false;
+}
+
 export function childElements(node: HtmlElement, tag?: string): HtmlElement[] {
   return node.children.filter(isElement).filter((child) => (tag ? child.tag === tag.toLowerCase() : true));
 }

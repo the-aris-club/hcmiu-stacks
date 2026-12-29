@@ -1,5 +1,14 @@
 import { escapeHtml } from '../html';
-import { EMULATOR_MENU, type SyntheticCourse, type SyntheticInvoice, type SyntheticStudent, EdusoftEmulatorStore } from './state';
+import {
+  DEFAULT_SYNTHETIC_NEWS,
+  EMULATOR_MENU,
+  type SyntheticCourse,
+  type SyntheticInvoice,
+  type SyntheticNewsItem,
+  type SyntheticNotification,
+  type SyntheticStudent,
+  EdusoftEmulatorStore,
+} from './state';
 
 const esc = (value: string): string => escapeHtml(value);
 const BS = String.fromCharCode(92);
@@ -95,21 +104,27 @@ export function renderLayout(options: LayoutOptions): string {
     '</body></html>';
 }
 
-export function renderHomePage(student: SyntheticStudent): string {
-  const body = '<div id="content"><h1 id="ContentPlaceHolder1_ctl00_lblTitle">GIỚI THIỆU</h1>' +
-    '<p>Chào mừng ' + esc(student.hoTen) + ' đến với hệ thống Edusoft của HCMIU.</p>' +
-    '<table class="body-table"><tr><th>Trường</th><th>Giá trị</th></tr>' +
-    '<tr><td>Mã số sinh viên</td><td>' + esc(student.maSV) + '</td></tr>' +
-    '<tr><td>Họ tên</td><td>' + esc(student.hoTen) + '</td></tr>' +
-    '<tr><td>Khoa</td><td>' + esc(student.khoa) + '</td></tr>' +
-    '<tr><td>Hệ đào tạo</td><td>' + esc(student.heDaoTao) + '</td></tr>' +
-    '<tr><td>Khóa học</td><td>' + esc(student.khoaHoc) + '</td></tr>' +
-    '</table></div>';
-  return '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8" /><title>Giới thiệu - Edusoft</title></head><body>' +
-    '<div id="menu">' + EMULATOR_MENU.map((item) => '<a href="Default.aspx?page=' + encodeURIComponent(item.slug) + '">' + esc(item.label) + '</a>').join(' | ') + '</div>' +
-    '<div id="header">' + linkButton('ctl00$Header1$Logout1$lbtnLogOut', 'Đăng xuất', 'ctl00_Header1_Logout1_lbtnLogOut', 'Đăng xuất') + '</div>' +
-    '<form method="post" action="./Default.aspx?page=gioithieu" id="form1" enctype="multipart/form-data">' + hiddenFields() + body + '</form>' +
-    '</body></html>';
+export function renderHomePage(student: SyntheticStudent, store?: EdusoftEmulatorStore): string {
+  const news = store?.news ?? DEFAULT_SYNTHETIC_NEWS;
+  const sections = Array.from({ length: 6 }, (_, index) => {
+    const items = index === 1 ? [] : news.filter((_, itemIndex) => itemIndex % 4 === index % 4);
+    const rows = items.map((item) =>
+      '<tr><td><a href="default.aspx?page=chitietthongtin&id=' + esc(item.id) + '">' + esc(item.title) + '... (' + esc(item.date) + ')</a>' +
+      '<span class="NgayTitle">(' + esc(item.date) + ')</span></td></tr>',
+    ).join('');
+    const allLink = index === 0
+      ? '<a href="default.aspx?page=danhsachthongtin&type=0">Xem tất cả</a>'
+      : index === 2
+        ? '<a href="default.aspx?page=danhsachthongtin&type=1">Xem tất cả</a>'
+        : '';
+    const fallbackRow = rows || '<tr><td>&nbsp;</td></tr>';
+    return '<table id="ContentPlaceHolder1_ctl00_tbViTri' + String(index) + '" class="classTable">' + fallbackRow +
+      (allLink ? '<tr><td>' + allLink + '</td></tr>' : '') + '</table>';
+  }).join('');
+  const body = '<div id="content"><form method="post" action="./Default.aspx?page=gioithieu" id="form1" enctype="multipart/form-data">' +
+    hiddenFields() + sections +
+    '<p><a href="Default.aspx?page=thongtinsp">About</a></p></form></div>';
+  return renderLayout({ title: 'Giới thiệu', slug: 'gioithieu', body, student });
 }
 
 function renderOptions(options: Array<{ value: string; label: string }>, selected: string): string {
@@ -336,6 +351,7 @@ export function renderFinalExamsPage(student: SyntheticStudent, semester = '2026
   ];
   const htmlRows = exams.map((values) => '<tr>' + values.map((value) => '<td>' + esc(value) + '</td>').join('') + '</tr>').join('');
   const body = '<div id="content"><h2>LỊCH THI KẾT THÚC HỌC KỲ</h2>' +
+    '<h4>In Lịch Thi</h4><a id="' + controlId('lkIN') + '" href="Report/ViewLichThi.aspx">In Lịch Thi</a>' +
     '<form method="post" action="./Default.aspx?page=xemlichthi" id="form1" enctype="multipart/form-data">' + hiddenFields() +
     renderStudentInfoTable(student) +
     '<label for="' + controlId('dropNHHK') + '">Học kỳ:</label>' +
@@ -353,6 +369,8 @@ export function renderMidtermExamsPage(student: SyntheticStudent): string {
   ];
   const htmlRows = exams.map((values) => '<tr>' + values.map((value) => '<td>' + esc(value) + '</td>').join('') + '</tr>').join('');
   const body = '<div id="content"><h2>LỊCH THI GIỮA KỲ</h2>' +
+    '<span id="' + controlId('lblTitle') + '">Học kỳ 1 - Năm học 2026-2027</span>' +
+    '<h4>In Lịch Thi</h4><a id="' + controlId('lkIN') + '" href="Report/ViewLichThi.aspx">In Lịch Thi</a>' +
     '<form method="post" action="./Default.aspx?page=xemlichthigk" id="form1" enctype="multipart/form-data">' + hiddenFields() +
     renderStudentInfoTable(student) +
     '<table class="body-table" border="1" cellspacing="0" cellpadding="2">' +
@@ -457,21 +475,35 @@ export function renderTuitionPage(student: SyntheticStudent, store: EdusoftEmula
   return renderLayout({ title: 'Học phí', slug: 'xemhocphiedunet', body, student });
 }
 
-export function renderProfilePage(student: SyntheticStudent, message?: string): string {
+export interface ProfilePageOptions {
+  mode?: 'info' | 'password';
+}
+
+export function renderProfilePage(student: SyntheticStudent, message?: string, options: ProfilePageOptions = {}): string {
+  const mode = options.mode ?? 'info';
   const row = (label: string, valueHtml: string): string => '<tr><td>' + esc(label) + '</td><td>' + valueHtml + '</td></tr>';
-  const input = (local: string, value: string): string =>
-    '<input type="text" name="' + fullControl(local) + '" id="' + controlId(local) + '" value="' + esc(value) + '" />';
-  const body = '<div id="content"><h2>THAY ĐỔI THÔNG TIN CÁ NHÂN</h2>' +
+  const input = (local: string, value: string, type = 'text'): string =>
+    '<input type="' + type + '" name="' + fullControl(local) + '" id="' + controlId(local) + '" value="' + esc(value) + '" />';
+  const changePasswordLink = linkButton(fullControl('btnTDMKhau'), 'Thay đổi mật khẩu', controlId('btnTDMKhau'));
+  const editPhoneLink = linkButton(fullControl('btnEditPhone'), 'Sửa đổi', controlId('btnEditPhone'));
+  const editEmailLink = linkButton(fullControl('btnEditEmail'), 'Sửa đổi', controlId('btnEditEmail'));
+  const infoRows =
+    row('Tài khoản:', esc(student.username)) +
+    row('Họ tên:', esc(student.hoTen)) +
+    row('Mật khẩu:', changePasswordLink) +
+    row('Điện thoại (1):', input('txtDT1', student.phone1) + ' ' + editPhoneLink) +
+    row('Điện thoại (2):', input('txtDT2', student.phone2)) +
+    row('Địa chỉ Email (1):', input('txtEmail1', student.email1) + ' ' + editEmailLink) +
+    row('Địa chỉ Email (2):', input('txtEmail2', student.email2));
+  const passwordRows =
+    row('Nhập mật khẩu hiện tại:', input('txtMKHienTai', '', 'password')) +
+    row('Nhập mật khẩu mới:', input('txtMKMoi', '', 'password')) +
+    row('Xác nhận mật khẩu mới:', input('txtXacNhanMK', '', 'password'));
+  const body = '<div id="content"><span id="' + controlId('lblTieuDe') + '">THAY ĐỔI THÔNG TIN CÁ NHÂN</span>' +
     '<form method="post" action="./Default.aspx?page=thaydoittcn" id="form1" enctype="multipart/form-data">' + hiddenFields() +
-    (message ? '<span id="ContentPlaceHolder1_ctl00_lblMessage">' + esc(message) + '</span>' : '') +
+    (message ? '<span id="' + controlId('lblMessage') + '">' + esc(message) + '</span>' : '') +
     '<table class="body-table">' +
-    row('Tài khoản', esc(student.username)) +
-    row('Họ tên', esc(student.hoTen)) +
-    row('Mật khẩu', '<a href="javascript:__doPostBack(' + postBackCall(fullControl('lbtnChangePass')) + ')">Thay đổi mật khẩu</a>') +
-    row('Điện thoại', input('txtDT1', student.phone1)) +
-    row('Điện thoại (2)', input('txtDT2', student.phone2)) +
-    row('Email', input('txtEmail1', student.email1)) +
-    row('Địa chỉ Email (2)', input('txtEmail2', student.email2)) +
+    (mode === 'password' ? passwordRows : infoRows) +
     '</table>' +
     '<input type="submit" name="' + fullControl('btnLuuLai') + '" id="' + controlId('btnLuuLai') + '" value="Lưu lại" />' +
     '<input type="submit" name="' + fullControl('btnHuyBo') + '" id="' + controlId('btnHuyBo') + '" value="Hủy bỏ" />' +
@@ -510,31 +542,83 @@ function invoiceTable(invoices: readonly SyntheticInvoice[]): string {
 }
 
 export function renderInvoicePage(student: SyntheticStudent, invoices: readonly SyntheticInvoice[]): string {
-  const body = '<div id="content"><h2 id="ContentPlaceHolder1_ctl00_lblTitle">Danh sách hóa đơn</h2>' +
+  const body = '<div id="content"><span id="' + controlId('lblDanhSach') + '">Danh sách hóa đơn</span>' +
     '<form method="post" action="./Default.aspx?page=hddt" id="form1" enctype="multipart/form-data">' + hiddenFields() +
     (invoices.length > 0 ? invoiceTable(invoices) : '') +
     '</form></div>';
   return renderLayout({ title: 'Hóa đơn điện tử', slug: 'hddt', body, student });
 }
 
-export function renderInfoPage(slug: string, student: SyntheticStudent): string {
+export function renderNotificationsPage(student: SyntheticStudent, notifications: readonly SyntheticNotification[] = []): string {
+  const rows = notifications.map((item, index) => {
+    const checkboxId = controlId('rptThongBao_chk_' + String(index));
+    const checkboxName = fullControl('rptThongBao$ctl' + String(index).padStart(2, '0') + '$chk');
+    return '<tr><td><input type="checkbox" id="' + checkboxId + '" name="' + checkboxName + '" value="' + esc(item.id) + '" /></td>' +
+      '<td>' + esc(item.sender) + '</td><td>' + esc(item.subject) + '</td><td>' + esc(item.date) + '</td></tr>';
+  }).join('');
+  const body = '<div id="content"><span id="' + controlId('lblTieuDe') + '">XEM THÔNG BÁO</span>' +
+    '<form method="post" action="./Default.aspx?page=xemthongbao" id="form1" enctype="multipart/form-data">' + hiddenFields() +
+    '<table class="bg">' +
+    '<tr><td><input type="checkbox" id="' + controlId('chkAll') + '" name="' + fullControl('chkAll') + '" onclick="CheckAll(this.checked);" /></td>' +
+    '<td><span id="' + controlId('lblTitleNguoiGoi') + '">Từ</span></td>' +
+    '<td><span id="' + controlId('lblTitleChuDe') + '">Chủ đề</span></td>' +
+    '<td><span id="' + controlId('lblTitleNgayGoi') + '">Ngày gởi</span></td>' +
+    '<td><img id="' + controlId('imgTitleAttach') + '" src="Images/attach.png" alt="" />' +
+    '<img id="' + controlId('imgTitleXoaChon') + '" src="Images/delete.gif" alt="" onclick="deleteThongBao(&apos;Bạn có muốn xoá những thông báo đã chọn không?&apos;,&apos;Vui lòng chọn thông báo cần xoá.&apos;);" /></td></tr>' +
+    rows +
+    '</table>' +
+    '<div><span id="' + controlId('lblNguoiGoi') + '">Người gởi:</span><span id="' + controlId('lblVarNguoiGoi') + '"></span></div>' +
+    '<div><span id="' + controlId('lblNgayGoi') + '">Ngày gởi:</span><span id="' + controlId('lblVarNgayGoi') + '"></span></div>' +
+    '</form></div>';
+  return renderLayout({ title: 'Xem thông báo', slug: 'xemthongbao', body, student });
+}
+
+export function renderInfoPage(
+  slug: string,
+  student: SyntheticStudent,
+  store?: EdusoftEmulatorStore,
+  options: { id?: string; type?: string } = {},
+): string {
+  const news = store?.news ?? DEFAULT_SYNTHETIC_NEWS;
   if (slug === 'thongtinsp') {
-    const body = '<div id="content"><h2>THÔNG TIN SINH VIÊN</h2>' +
+    const body = '<div id="content"><div id="' + controlId('Panel_main') + '">' +
       '<form method="post" action="./Default.aspx?page=thongtinsp" id="form1" enctype="multipart/form-data">' + hiddenFields() +
-      '<table class="body-table"><tr><th>Nội dung</th><th>Giá trị</th></tr>' +
-      '<tr><td>Mã sinh viên</td><td>' + esc(student.maSV) + '</td></tr>' +
-      '<tr><td>Họ tên</td><td>' + esc(student.hoTen) + '</td></tr>' +
-      '<tr><td>Lớp</td><td>' + esc(student.cohort) + '</td></tr>' +
-      '<tr><td>Ngành</td><td>' + esc(student.majorCode) + '</td></tr>' +
-      '</table></form></div>';
-    return renderLayout({ title: 'Thông tin sinh viên', slug, body, student });
+      '<span id="' + controlId('Label1') + '">Website thông tin quản lý đào tạo &amp; đăng ký trực tuyến</span>' +
+      '<span id="' + controlId('Label2') + '">Phiên Bản 2013.11B</span>' +
+      '<span id="' + controlId('lblNgayNangCap') + '">Ngày nâng cấp: 09/01/2024 13:51:32</span>' +
+      '<span id="' + controlId('Label3') + '">Website :</span>' +
+      '<a id="' + controlId('HyperLink1') + '" href="http://edusoft.net.vn">www.edusoft.net.vn</a>' +
+      '<span id="' + controlId('Label4') + '">Copyright© 2009 AQ Soft Co., Ltd.</span>' +
+      '<span id="' + controlId('Label5') + '">Cty TNHH Một thành viên Phần Mềm Anh Quân</span>' +
+      '<span id="' + controlId('Label7') + '">Tel : (08) 381 13579 Fax : (08) 6296 7016</span>' +
+      '<span id="' + controlId('Label8') + '">support@edusoft.example.invalid</span>' +
+      '<span id="' + controlId('Lab_truong') + '">Trường ĐH Quốc Tế - ĐHQG TP.HCM-Trường Đại học Quốc tế</span>' +
+      '<span id="' + controlId('Lab_Phong') + '">Đơn vị: Phòng BĐCLGD&amp;KT</span>' +
+      '</form></div></div>';
+    return renderLayout({ title: 'Thông tin hệ thống', slug, body, student });
   }
-  const body = '<div id="content"><h2 id="ContentPlaceHolder1_ctl00_lblTitle">XEM TẤT CẢ BẢN TIN</h2>' +
-    '<form method="post" action="./Default.aspx?page=' + esc(slug) + '" id="form1" enctype="multipart/form-data">' + hiddenFields() +
-    '<table class="body-table"><tr><th>STT</th><th>Tiêu đề</th><th>Ngày đăng</th><th>Nội dung</th></tr>' +
-    '<tr><td>1</td><td>Thông báo đăng ký môn học</td><td>01/01/2027</td><td>Sinh viên đăng ký môn học theo kế hoạch của nhà trường.</td></tr>' +
-    '<tr><td>2</td><td>Thông báo lịch thi</td><td>02/01/2027</td><td>Lịch thi được cập nhật trên trang lịch thi.</td></tr>' +
-    '</table></form></div>';
+
+  if (slug === 'chitietthongtin') {
+    const item = news.find((candidate) => candidate.id === options.id);
+    const titleRow = item ? '<tr><td>' + esc(item.title) + '</td></tr>' : '<tr><td></td></tr>';
+    const bodyRow = item ? '<tr><td>' + esc(item.body) + '</td></tr>' : '<tr><td></td></tr>';
+    const body = '<div id="content"><span id="' + controlId('lbThongTin') + '">Chi tiết</span>' +
+      '<form method="post" action="./Default.aspx?page=chitietthongtin" id="form1" enctype="multipart/form-data">' + hiddenFields() +
+      '<table id="' + controlId('tbThongTin') + '" class="classTable">' + titleRow + bodyRow + '</table>' +
+      '<a href="default.aspx?page=thongtinsp">About</a></form></div>';
+    return renderLayout({ title: 'Chi tiết thông tin', slug, body, student });
+  }
+
+  const type = options.type ?? '';
+  const rows = type === '0' || type === '1'
+    ? news.map((item) =>
+        '<tr><td><a href="default.aspx?page=chitietthongtin&id=' + esc(item.id) + '">' + esc(item.title) + '... (' + esc(item.date) + ')</a></td></tr>',
+      ).join('')
+    : '<tr><td>&nbsp;</td></tr>';
+  const body = '<div id="content"><span id="' + controlId('lbThongTin') + '">XEM TẤT CẢ BẢN TIN</span>' +
+    '<form method="post" action="./Default.aspx?page=danhsachthongtin" id="form1" enctype="multipart/form-data">' + hiddenFields() +
+    '<table id="' + controlId('tbThongTin') + '" class="classTable">' + rows + '</table>' +
+    '<a href="default.aspx?page=thongtinsp">About</a></form></div>';
   return renderLayout({ title: 'Danh sách thông tin', slug, body, student });
 }
 
@@ -571,7 +655,7 @@ function renderRegisteredTable(registration: { registered: readonly { maDK: stri
 export function renderPageForSlug(slug: string, student: SyntheticStudent, store: EdusoftEmulatorStore, options: Record<string, string> = {}): { html: string; redirect?: string; message?: string } {
   switch (slug) {
     case 'gioithieu':
-      return { html: renderHomePage(student) };
+      return { html: renderHomePage(student, store) };
     case 'dkmonhoc':
       return { html: renderRegistrationPage(student, store) };
     case 'thoikhoabieu':
@@ -590,15 +674,18 @@ export function renderPageForSlug(slug: string, student: SyntheticStudent, store
     case 'xemhocphiedunet':
       return { html: renderTuitionPage(student, store, { mode: options.mode, semester: options.semester, showTables: options.showTables === '1', error: options.error }) };
     case 'thaydoittcn':
-      return { html: renderProfilePage(student, options.message) };
+      return { html: renderProfilePage(student, options.message, { mode: options.mode === 'password' ? 'password' : 'info' }) };
     case 'ykiensinhvien':
       return { html: renderFeedbackPage(student, store, { showResponses: options.showResponses === '1', message: options.message }) };
     case 'hddt':
       return { html: renderInvoicePage(student, store.invoices) };
+    case 'xemthongbao':
+      return { html: renderNotificationsPage(student, store.notifications) };
     case 'thongtinsp':
     case 'danhsachthongtin':
-      return { html: renderInfoPage(slug, student) };
+    case 'chitietthongtin':
+      return { html: renderInfoPage(slug, student, store, { id: options.id, type: options.type }) };
     default:
-      return { html: renderHomePage(student), message: 'Trang ' + slug + ' không có trong emulator, hiển thị trang giới thiệu.' };
+      return { html: renderHomePage(student, store), message: 'Trang ' + slug + ' không có trong emulator, hiển thị trang giới thiệu.' };
   }
 }

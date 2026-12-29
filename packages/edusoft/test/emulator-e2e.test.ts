@@ -112,16 +112,22 @@ describe('emulator authentication and session lifecycle', () => {
     expect(client.cookieJar.snapshot().map((cookie) => cookie.name)).toContain('ASP.NET_SessionId');
 
     const home = await client.getHome();
-    expect(home.parsed.title).toBe('GIỚI THIỆU');
-    expect(home.parsed.student).toMatchObject({
-      maSV: 'SE000001',
-      hoTen: 'Nguyễn Văn Demo',
-      khoa: 'Công nghệ Thông tin',
-      heDaoTao: 'Đại học chính quy',
-      khoaHoc: '2023',
-      extra: {},
+    expect(home.parsed.kind).toBe('home');
+    expect(home.parsed.title).toBe('');
+    expect(home.parsed.sections).toHaveLength(6);
+    expect(home.parsed.news[0]).toMatchObject({
+      id: '1001',
+      title: 'Thông báo đăng ký môn học',
+      date: '01/01/2027',
     });
-    expect(home.parsed.menuLinks.map((link) => link.slug)).toContain('thoikhoabieu');
+    expect(home.parsed.menuLinks.map((link) => link.slug)).toEqual(expect.arrayContaining([
+      'dkmonhoc',
+      'thoikhoabieu',
+      'xemlichthigk',
+      'thongtinsp',
+      'chitietthongtin',
+      'danhsachthongtin',
+    ]));
 
     await client.logout();
     expect(client.cookieJar.snapshot()).toHaveLength(0);
@@ -811,6 +817,9 @@ describe('emulator academic and profile pages', () => {
           trangThai: 'Đã phát hành',
         },
       ],
+      notifications: [
+        { id: '1001', sender: 'Phòng Đào Tạo', subject: 'Thông báo mẫu', date: '01/01/2027' },
+      ],
     });
 
     const tuitionDefault = await client.getTuition();
@@ -841,6 +850,8 @@ describe('emulator academic and profile pages', () => {
 
     const profile = await client.getProfile();
     expect(profile.parsed).toMatchObject({
+      mode: 'info',
+      title: 'THAY ĐỔI THÔNG TIN CÁ NHÂN',
       account: 'student.demo',
       fullName: 'Nguyễn Văn Demo',
       phone1: '0900000001',
@@ -848,6 +859,18 @@ describe('emulator academic and profile pages', () => {
       email1: 'student.demo@example.invalid',
       email2: 'student.demo.alt@example.invalid',
     });
+    expect(profile.parsed.links.changePassword?.target).toBe('ctl00$ContentPlaceHolder1$ctl00$btnTDMKhau');
+    expect(profile.parsed.links.editPhone?.id).toBe('ContentPlaceHolder1_ctl00_btnEditPhone');
+    expect(profile.parsed.links.editEmail?.id).toBe('ContentPlaceHolder1_ctl00_btnEditEmail');
+    const passwordPage = await client.getPasswordChangePage();
+    expect(passwordPage.parsed.mode).toBe('password');
+    expect(passwordPage.parsed.passwordFields.current?.id).toBe('ContentPlaceHolder1_ctl00_txtMKHienTai');
+    const wrongPassword = await client.changePassword({ current: 'wrong-pass', next: 'new-pass-5678' });
+    expect(wrongPassword.parsed.message).toBe('Mật khẩu hiện tại không đúng');
+    const changedPassword = await client.changePassword({ current: 'demo-pass-1234', next: 'new-pass-5678' });
+    expect(changedPassword.parsed.mode).toBe('info');
+    expect(changedPassword.parsed.message).toBe('Đổi mật khẩu thành công');
+    expect(instance.store.student.password).toBe('new-pass-5678');
     const updated = await client.updateProfile({
       phone1: '0911111111',
       phone2: '0911111112',
@@ -899,16 +922,37 @@ describe('emulator academic and profile pages', () => {
     expect(invoice.parsed.links).toEqual([]);
 
     const info = await client.getInformationPage();
+    expect(info.parsed.kind).toBe('list');
     expect(info.parsed.title).toBe('XEM TẤT CẢ BẢN TIN');
-    expect(info.parsed.tables).toHaveLength(1);
-    expect(info.parsed.tables[0]?.rows).toHaveLength(2);
-    const studentInfo = await client.getInformationPage('thongtinsp');
-    expect(studentInfo.parsed.title).toBe('THÔNG TIN SINH VIÊN');
-    expect(studentInfo.parsed.tables[0]?.rows).toEqual([
-      { 'Nội dung': 'Mã sinh viên', 'Giá trị': 'SE000001' },
-      { 'Nội dung': 'Họ tên', 'Giá trị': 'Nguyễn Văn Demo' },
-      { 'Nội dung': 'Lớp', 'Giá trị': 'ITCS23' },
-      { 'Nội dung': 'Ngành', 'Giá trị': 'ITCS25IU11' },
+    expect(info.parsed.news).toEqual([]);
+    const newsList = await client.getNewsList('0');
+    expect(newsList.parsed.kind).toBe('list');
+    expect(newsList.parsed.news.map((item) => item.id)).toEqual(['1001', '1002']);
+    const newsDetail = await client.getNewsDetail('1001');
+    expect(newsDetail.parsed.kind).toBe('detail');
+    expect(newsDetail.parsed.article?.title).toBe('Thông báo đăng ký môn học');
+    expect(newsDetail.parsed.article?.body).toContain('Sinh viên đăng ký môn học');
+    const about = await client.getAboutPage();
+    expect(about.parsed.kind).toBe('about');
+    expect(about.parsed.about).toMatchObject({
+      version: 'Phiên Bản 2013.11B',
+      website: { text: 'www.edusoft.net.vn', href: 'http://edusoft.net.vn' },
+      school: 'Trường ĐH Quốc Tế - ĐHQG TP.HCM-Trường Đại học Quốc tế',
+      unit: 'Đơn vị: Phòng BĐCLGD&KT',
+    });
+    const notices = await client.getNotifications();
+    expect(notices.parsed.title).toBe('XEM THÔNG BÁO');
+    expect(notices.parsed.selectAll?.id).toBe('ContentPlaceHolder1_ctl00_chkAll');
+    expect(notices.parsed.items).toEqual([
+      {
+        checkboxId: 'ContentPlaceHolder1_ctl00_rptThongBao_chk_0',
+        name: 'ctl00$ContentPlaceHolder1$ctl00$rptThongBao$ctl00$chk',
+        value: '1001',
+        sender: 'Phòng Đào Tạo',
+        subject: 'Thông báo mẫu',
+        date: '01/01/2027',
+        raw: ['', 'Phòng Đào Tạo', 'Thông báo mẫu', '01/01/2027'],
+      },
     ]);
   });
 });

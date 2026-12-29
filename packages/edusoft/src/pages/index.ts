@@ -10,3 +10,4 @@ export * from './profile';
 export * from './feedback';
 export * from './invoice';
 export * from './info';
+export * from './notifications';
