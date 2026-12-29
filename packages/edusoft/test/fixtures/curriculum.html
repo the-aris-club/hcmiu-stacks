@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Chương trình đào tạo - Edusoft HCMIU</title></head>
+<body>
+<div id="content">
+<h2>CHƯƠNG TRÌNH ĐÀO TẠO THEO KHÓA - NGÀNH</h2>
+<form method="post" action="./Default.aspx?page=ctdtkhoisv" id="form1" enctype="multipart/form-data">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="fixture-viewstate" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="fixture-validation" />
+<label for="ContentPlaceHolder1_ctl00_dropNganhSV">Ngành:</label>
+<select name="ctl00$ContentPlaceHolder1$ctl00$dropNganhSV" id="ContentPlaceHolder1_ctl00_dropNganhSV" onchange="javascript:setTimeout(&#39;__doPostBack(\&#39;ctl00$ContentPlaceHolder1$ctl00$dropNganhSV\&#39;,\&#39;\&#39;)&#39;, 0)">
+  <option value="ITCS25IU11" selected="selected">Computer Science</option>
+  <option value="BABA25IU11">Business Administration</option>
+</select>
+<input type="submit" name="ctl00$ContentPlaceHolder1$ctl00$btnExport" id="ContentPlaceHolder1_ctl00_btnExport" value="Xuất ra Excel" />
+<table class="body-table" border="1" cellspacing="0" cellpadding="2">
+  <tr><th>STT</th><th>Mã môn học</th><th>Tên môn học</th><th>Số TC</th><th>Số TCHP</th><th>Năm</th><th>Học kỳ</th><th>BB tự chọn</th><th>Đã học</th></tr>
+  <tr><td>1</td><td>MA101IU</td><td>Sample Mathematics</td><td>4</td><td>0</td><td>2025</td><td>1</td><td></td><td>X</td></tr>
+  <tr><td>2</td><td>CS101IU</td><td>Sample Programming</td><td>4</td><td>0</td><td>2025</td><td>1</td><td>Có</td><td></td></tr>
+</table>
+</form>
+</div>
+</body></html>

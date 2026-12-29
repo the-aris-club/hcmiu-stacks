@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Xem điểm thi - Edusoft HCMIU</title></head>
+<body>
+<div id="content">
+<h2>XEM ĐIỂM THI</h2>
+<form method="post" action="./Default.aspx?page=xemdiemthi" id="form1" enctype="multipart/form-data">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="fixture-viewstate" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="fixture-validation" />
+<label for="ContentPlaceHolder1_ctl00_txtChonHK">Nhập học kỳ xem điểm thi (vd 20061):</label>
+<input type="text" name="ctl00$ContentPlaceHolder1$ctl00$txtChonHK" id="ContentPlaceHolder1_ctl00_txtChonHK" value="20262" />
+<input type="submit" name="ctl00$ContentPlaceHolder1$ctl00$btnChonHK" id="ContentPlaceHolder1_ctl00_btnChonHK" value="Xem" />
+<a id="ContentPlaceHolder1_ctl00_lnkChangeview" href="javascript:__doPostBack('ctl00$ContentPlaceHolder1$ctl00$lnkChangeview','')">Học kỳ 2 Năm học 2026-2027</a>
+<a id="ContentPlaceHolder1_ctl00_lnkChangeview2" href="javascript:__doPostBack('ctl00$ContentPlaceHolder1$ctl00$lnkChangeview2','')">Xem tất cả</a>
+<a href="Report/Report_xemDiemThi.aspx">In bảng điểm</a>
+<input type="submit" name="ctl00$ContentPlaceHolder1$ctl00$btnExport" id="ContentPlaceHolder1_ctl00_btnExport" value="XUẤT FILE EXCEL" />
+<span id="ContentPlaceHolder1_ctl00_lblThongBaoMonChuaDG" class="Label">Môn học tự chọn chưa đạt (fixture).</span>
+<table class="view-table" cellpadding="0" style="border-style:Solid;">
+  <tr class="title-diem">
+    <td><span>STT</span></td><td><span>Mã Môn</span></td><td><span>Tên Môn</span></td><td><span>TC</span></td>
+    <td><span>% QT</span></td><td><span>% KT</span></td><td><span>% Thi</span></td><td><span>Bài tập</span></td>
+    <td><span>Kiểm tra</span></td><td><span>Thi L1</span></td><td><span>TK1(10)</span></td><td><span>TK(10)</span></td>
+    <td><span>TK1(CH)</span></td><td><span>TK(CH)</span></td>
+  </tr>
+  <tr class="title-hk-diem"><td colspan="14"><span>Học kỳ 1 - Năm học 2025-2026</span></td></tr>
+  <tr class="row-diem">
+    <td>1</td><td>CS101IU</td><td>Sample Programming</td><td>4</td><td>20</td><td>30</td><td>50</td>
+    <td>85</td><td>75</td><td>72</td><td>77</td><td>77</td><td>B+</td><td>B+</td>
+  </tr>
+  <tr class="row-diem">
+    <td>2</td><td>MA101IU</td><td>Sample Mathematics</td><td>3</td><td>10</td><td>20</td><td>70</td>
+    <td>80</td><td>65</td><td>60</td><td>65</td><td>65</td><td>C+</td><td>C+</td>
+  </tr>
+  <tr><td colspan="14">Điểm trung bình học kỳ hệ 10/100:71.5</td></tr>
+  <tr><td colspan="14">Điểm trung bình học kỳ hệ 4:2.57</td></tr>
+  <tr><td colspan="14">Điểm trung bình tích lũy:71.5</td></tr>
+  <tr><td colspan="14">Điểm trung bình tích lũy (hệ 4):2.57</td></tr>
+  <tr><td colspan="14">Số tín chỉ đạt:7</td></tr>
+  <tr><td colspan="14">Số tín chỉ tích lũy:7</td></tr>
+  <tr><td colspan="14">Phân loại điểm trung bình HK:Khá</td></tr>
+  <tr class="title-hk-diem"><td colspan="14"><span>Học kỳ 2 - Năm học 2025-2026</span></td></tr>
+  <tr class="row-diem">
+    <td>1</td><td>CS102IU</td><td>Sample Data Structures</td><td>4</td><td>25</td><td>25</td><td>50</td>
+    <td>90</td><td>82</td><td>78</td><td>81</td><td>81</td><td>A-</td><td>A-</td>
+  </tr>
+  <tr><td colspan="14">Điểm trung bình học kỳ hệ 10/100:76.8</td></tr>
+  <tr><td colspan="14">Điểm trung bình học kỳ hệ 4:3.25</td></tr>
+  <tr><td colspan="14">Điểm trung bình tích lũy:74.2</td></tr>
+  <tr><td colspan="14">Điểm trung bình tích lũy (hệ 4):2.91</td></tr>
+  <tr><td colspan="14">Số tín chỉ đạt:11</td></tr>
+  <tr><td colspan="14">Số tín chỉ tích lũy:11</td></tr>
+  <tr><td colspan="14">Phân loại điểm trung bình HK:Giỏi</td></tr>
+</table>
+</form>
+</div>
+</body></html>
