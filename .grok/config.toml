@@ -1,0 +1,7 @@
+[mcp_servers.rea]
+command = "/Users/xirothedev/.nvm/versions/node/v22.23.4/bin/node"
+args = ["/Users/xirothedev/.npm/_npx/9b9809298fe40d2c/node_modules/.bin/rea", "mcp"]
+startup_timeout_sec = 30
+
+[mcp_servers.rea.env]
+JAVA_HOME = "/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home"

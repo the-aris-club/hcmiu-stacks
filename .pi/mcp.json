@@ -1,0 +1,16 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "rea": {
+      "type": "stdio",
+      "command": "/Users/xirothedev/.nvm/versions/node/v22.23.4/bin/node",
+      "args": [
+        "/Users/xirothedev/.npm/_npx/9b9809298fe40d2c/node_modules/.bin/rea",
+        "mcp"
+      ],
+      "env": {
+        "JAVA_HOME": "/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home"
+      }
+    }
+  }
+}
