@@ -12,6 +12,7 @@ import {
   parseHtml,
   parseMenuLinks,
   parseMidtermExamsPage,
+  parseNotificationPage,
   parsePrerequisitesPage,
   parseProfilePage,
   parseSchedulePage,
@@ -22,36 +23,53 @@ import {
 const fixture = (name: string): string => readFileSync(join(import.meta.dir, 'fixtures', name), 'utf8');
 
 describe('home and informational pages', () => {
-  test('parses the home title, menu and synthetic student table', () => {
+  test('parses home sections and news while filtering hidden injected links', () => {
     const html = fixture('home.html');
     const page = parseGenericPage(html);
-    expect(page.title).toBe('GIỚI THIỆU');
-    expect(page.tables).toHaveLength(1);
-    expect(page.tables[0]?.headers).toEqual(['Trường', 'Giá trị']);
-    expect(page.tables[0]?.rows[0]).toEqual({ 'Trường': 'Mã số sinh viên', 'Giá trị': 'SE000001' });
-
-    const student = parseStudentInfo(parseHtml(html));
-    expect(student).toMatchObject({
-      maSV: 'SE000001',
-      hoTen: 'Nguyễn Văn Demo',
-      khoa: 'Công nghệ Thông tin',
-      heDaoTao: 'Đại học chính quy',
-      khoaHoc: '2023',
-      extra: {},
+    expect(page.kind).toBe('home');
+    expect(page.title).toBe('');
+    expect(page.sections).toHaveLength(6);
+    expect(page.sections[0]).toMatchObject({ id: 'ContentPlaceHolder1_ctl00_tbViTri0', index: 0 });
+    expect(page.sections[0]?.news[0]).toMatchObject({
+      id: '1001',
+      title: 'Thông báo đăng ký môn học',
+      date: '01/01/2027',
     });
-    expect(parseMenuLinks(html).map((link) => link.slug)).toContain('dkmonhoc');
+    expect(page.news.map((item) => item.id)).toEqual(['1001', '1002']);
+    expect(page.links.some((link) => link.href.includes('0123456789abcdef'))).toBe(false);
+    expect(page.links.some((link) => link.href === 'https://example.invalid/about')).toBe(true);
+    expect(parseMenuLinks(html).map((link) => link.slug)).toContain('thongtinsp');
   });
 
-  test('parses the info page and invoice grid', () => {
+  test('parses the about page, news list/detail and invoice grid', () => {
     const info = parseGenericPage(fixture('info.html'));
-    expect(info.title).toBe('THÔNG TIN SINH VIÊN');
-    expect(info.tables).toHaveLength(1);
-    expect(info.tables[0]?.rows).toEqual([
-      { 'Nội dung': 'Mã sinh viên', 'Giá trị': 'SE000001' },
-      { 'Nội dung': 'Họ tên', 'Giá trị': 'Nguyễn Văn Demo' },
-      { 'Nội dung': 'Lớp', 'Giá trị': 'ITCS23IU11' },
-      { 'Nội dung': 'Ngành', 'Giá trị': 'ITCS25IU11' },
-    ]);
+    expect(info.kind).toBe('about');
+    expect(info.about).toMatchObject({
+      product: 'Website thông tin quản lý đào tạo & đăng ký trực tuyến',
+      version: 'Phiên Bản 2013.11B',
+      updatedAt: '09/01/2024 13:51:32',
+      website: { text: 'www.edusoft.net.vn', href: 'http://edusoft.net.vn' },
+      copyright: 'Copyright© 2009 AQ Soft Co., Ltd.',
+      vendor: 'Cty TNHH Một thành viên Phần Mềm Anh Quân',
+      email: 'support@edusoft.example.invalid',
+      school: 'Trường ĐH Quốc Tế - ĐHQG TP.HCM-Trường Đại học Quốc tế',
+      unit: 'Đơn vị: Phòng BĐCLGD&KT',
+    });
+    expect(info.tables).toEqual([]);
+
+    const detail = parseGenericPage(fixture('news-detail.html'));
+    expect(detail.kind).toBe('detail');
+    expect(detail.title).toBe('Chi tiết');
+    expect(detail.article?.title).toBe('Thông báo đăng ký môn học');
+    expect(detail.article?.body).toContain('Sinh viên đăng ký môn học theo kế hoạch');
+    expect(detail.links.some((link) => link.href === 'https://example.invalid/survey')).toBe(true);
+    expect(detail.links.some((link) => link.href.includes('0123456789abcdef'))).toBe(false);
+
+    const list = parseGenericPage(fixture('news-list.html'));
+    expect(list.kind).toBe('list');
+    expect(list.title).toBe('XEM TẤT CẢ BẢN TIN');
+    expect(list.news.map((item) => item.id)).toEqual(['1001', '1002', '1003']);
+    expect(list.article).toBeNull();
 
     const invoice = parseEInvoicePage(fixture('invoice.html'));
     expect(invoice.title).toBe('Danh sách hóa đơn');
@@ -66,6 +84,36 @@ describe('home and informational pages', () => {
       'Trạng thái': 'Đã phát hành',
     });
     expect(invoice.links).toEqual([{ text: 'Xem hóa đơn', href: 'Report/Report_Invoice.aspx?ma=HD000001' }]);
+  });
+
+  test('parses the notification page shell and notification rows', () => {
+    const page = parseNotificationPage(fixture('notifications.html'));
+    expect(page.title).toBe('XEM THÔNG BÁO');
+    expect(page.selectAll).toEqual({
+      id: 'ContentPlaceHolder1_ctl00_chkAll',
+      name: 'ctl00$ContentPlaceHolder1$ctl00$chkAll',
+      checked: false,
+    });
+    expect(page.labels).toMatchObject({
+      senderColumn: 'Từ',
+      subjectColumn: 'Chủ đề',
+      dateColumn: 'Ngày gởi',
+      sender: 'Người gởi:',
+      date: 'Ngày gởi:',
+    });
+    expect(page.actions.attach?.src).toBe('Images/attach.png');
+    expect(page.actions.deleteSelected?.onclick).toContain('deleteThongBao');
+    expect(page.items).toEqual([
+      {
+        checkboxId: 'ContentPlaceHolder1_ctl00_rptThongBao_chk_0',
+        name: 'ctl00$ContentPlaceHolder1$ctl00$rptThongBao$ctl00$chk',
+        value: '1001',
+        sender: 'Phòng Đào Tạo',
+        subject: 'Thông báo đăng ký môn học',
+        date: '01/01/2027',
+        raw: ['', 'Phòng Đào Tạo', 'Thông báo đăng ký môn học', '01/01/2027'],
+      },
+    ]);
   });
 });
 
@@ -250,6 +298,12 @@ describe('exam parsers', () => {
   test('parses midterm-exam page columns and absent semester selector', () => {
     const page = parseMidtermExamsPage(fixture('exams-midterm.html'));
     expect(page.kind).toBe('midterm');
+    expect(page.title).toBe('Học kỳ 1 - Năm học 2026-2027');
+    expect(page.printLink).toEqual({
+      id: 'ContentPlaceHolder1_ctl00_lkIN',
+      text: 'In Lịch Thi',
+      href: 'Report/ViewLichThi.aspx',
+    });
     expect(page.student.maSV).toBe('SE000001');
     expect(page.student.extra).toEqual({ 'Lớp': 'ITCS23IU11', 'Ngành': 'Computer Science' });
     expect(page.semesterOptions).toEqual([]);
@@ -411,6 +465,16 @@ describe('tuition, profile and feedback parsers', () => {
 
   test('parses profile fields, message and buttons', () => {
     const page = parseProfilePage(fixture('profile.html'));
+    expect(page.mode).toBe('info');
+    expect(page.title).toBe('THAY ĐỔI THÔNG TIN CÁ NHÂN');
+    expect(page.links.changePassword).toMatchObject({
+      id: 'ContentPlaceHolder1_ctl00_btnTDMKhau',
+      text: 'Thay đổi mật khẩu',
+      target: 'ctl00$ContentPlaceHolder1$ctl00$btnTDMKhau',
+      argument: '',
+    });
+    expect(page.links.editPhone?.id).toBe('ContentPlaceHolder1_ctl00_btnEditPhone');
+    expect(page.links.editEmail?.id).toBe('ContentPlaceHolder1_ctl00_btnEditEmail');
     expect(page.account).toBe('student.demo');
     expect(page.fullName).toBe('Nguyễn Văn Demo');
     expect(page.passwordLabel).toBe('Thay đổi mật khẩu');
@@ -426,6 +490,17 @@ describe('tuition, profile and feedback parsers', () => {
     expect(page.buttons.save).toMatchObject({ id: 'ContentPlaceHolder1_ctl00_btnLuuLai', value: 'Lưu lại' });
     expect(page.buttons.cancel).toMatchObject({ id: 'ContentPlaceHolder1_ctl00_btnHuyBo', value: 'Hủy bỏ' });
     expect(page.message).toBe('Lưu thông tin thành công');
+
+    const password = parseProfilePage(fixture('profile-password.html'));
+    expect(password.mode).toBe('password');
+    expect(password.passwordFields.current).toEqual({
+      name: 'ctl00$ContentPlaceHolder1$ctl00$txtMKHienTai',
+      id: 'ContentPlaceHolder1_ctl00_txtMKHienTai',
+      value: '',
+    });
+    expect(password.passwordFields.newPassword?.id).toBe('ContentPlaceHolder1_ctl00_txtMKMoi');
+    expect(password.passwordFields.confirm?.id).toBe('ContentPlaceHolder1_ctl00_txtXacNhanMK');
+    expect(password.buttons.save?.value).toBe('Lưu lại');
   });
 
   test('parses feedback controls, link button, message, and response table', () => {

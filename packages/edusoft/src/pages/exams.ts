@@ -4,6 +4,7 @@ import {
   findAll,
   findAllByTag,
   findTableByHeaders,
+  isHiddenElement,
   parseHtml,
 } from '../html';
 import {
@@ -34,8 +35,16 @@ export interface ExamRow {
   raw: Record<string, string>;
 }
 
+export interface ExamLink {
+  id: string;
+  text: string;
+  href: string;
+}
+
 export interface ExamPage {
   kind: ExamKind;
+  title: string;
+  printLink: ExamLink | null;
   student: StudentInfo;
   semesterOptions: SelectOption[];
   selectedSemester: string;
@@ -120,6 +129,21 @@ export function parseExamsPage(html: string, kind?: ExamKind): ExamPage {
   const semesterSelect = findSelectBySuffix(root, 'dropNHHK');
   const semesterOptions = semesterSelect ? selectOptions(semesterSelect) : [];
   const resolvedKind: ExamKind = kind ?? (semesterSelect ? 'final' : 'midterm');
+  const titleElement = findAll(root, (element) => /(?:lblTitle|lblTieuDe)$/i.test(element.attrs.id ?? ''))[0];
+  const title = titleElement ? cleanText(elementText(titleElement)) : '';
+  const printAnchor = findAllByTag(root, 'a').find((anchor) => {
+    if (isHiddenElement(anchor)) return false;
+    const href = anchor.attrs.href ?? '';
+    const id = anchor.attrs.id ?? '';
+    return /Report\/ViewLichThi\.aspx/i.test(href) || /(?:^|_)lkIN$/i.test(id);
+  });
+  const printLink = printAnchor
+    ? {
+        id: printAnchor.attrs.id ?? '',
+        text: cleanText(elementText(printAnchor)),
+        href: printAnchor.attrs.href ?? '',
+      }
+    : null;
 
   const found = findTableByHeaders(root, ['STT', 'Mã Môn Học', 'Tên Môn Học', 'Ngày Thi']);
   const exams: ExamRow[] = [];
@@ -144,6 +168,8 @@ export function parseExamsPage(html: string, kind?: ExamKind): ExamPage {
 
   return {
     kind: resolvedKind,
+    title,
+    printLink,
     student: parseStudentInfo(root),
     semesterOptions,
     selectedSemester: selectedValue(semesterOptions),

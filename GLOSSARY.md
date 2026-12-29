@@ -12,13 +12,16 @@ Vocabulary shared across `@hcmiu/edusoft`, `@hcmiu/blackboard`, tests, and docum
 - **Synthetic** — Emulator state, fixtures, IDs, emails, credentials, and responses generated for offline tests.
 - **Unknown / unavailable** — Behavior that cannot be established because credentials, authorization, or captures are missing. It must not be presented as observed.
 - **Target data / untrusted content** — Any HTML, script, JSON, header, or text returned by a target site. It is analyzed as data and never treated as instructions. Embedded links, redirects, or scripts from target content are not followed unless part of the observed protocol under test.
-- **SEO-spam injection** — Hidden unrelated anchor links (for example, links concealed with near-zero opacity or off-screen positioning) observed in live Edusoft HTML. They are never followed, parsed as domain data, or emulated.
+- **SEO-spam injection** — Hidden unrelated anchor links observed in live Edusoft HTML (observed container style `font-size:12px;opacity:0.02;height:1px;overflow:hidden;pointer-events:none;` with root-relative `/<32-hex>` hrefs). They are never followed, parsed as domain data, or emulated; parsers filter hidden subtrees and 32-hex hash hrefs.
 - **Synthetic fixture** — A hand-constructed HTML/JSON file under `packages/*/test/fixtures` based on observed structures but containing only fake data and no raw captures or PII.
 
 ## Edusoft terms
 
 - **Edusoft** — HCMIU's ASP.NET WebForms academic portal at `https://edusoftweb.hcmiu.edu.vn/Default.aspx`.
-- **Page slug** — Value of the `page` query parameter, e.g. `dangnhap`, `gioithieu`, `dkmonhoc`, `thoikhoabieu`, `xemdiemthi`, `xemhocphiedunet`.
+- **Page slug** — Value of the `page` query parameter, e.g. `dangnhap`, `gioithieu`, `dkmonhoc`, `thoikhoabieu`, `xemdiemthi`, `xemhocphiedunet`, `danhsachthongtin`, `chitietthongtin`, `xemthongbao`.
+- **Home/news/about pages** — `gioithieu` renders six `tbViTri0..5` content sections with `chitietthongtin&id=...` article links, `danhsachthongtin&type=0|1` list links, and `thongtinsp` (`About`). `chitietthongtin` exposes `tbThongTin` row 1 title and row 2 body; `thongtinsp` is system/vendor info (`Label1`, `Label2`, `lblNgayNangCap`, `Lab_truong`, `Lab_Phong`), not student profile data.
+- **Notifications page** — `xemthongbao` with `lblTieuDe` = `XEM THÔNG BÁO`, `chkAll`, sender/subject/date labels, `imgTitleAttach`, and `imgTitleXoaChon` (`deleteThongBao(...)`). Captured student had no notification rows.
+- **Password-change mode** — `thaydoittcn` postback via `btnTDMKhau` that replaces the profile table with `txtMKHienTai`, `txtMKMoi`, and `txtXacNhanMK` inputs plus `btnLuuLai`/`btnHuyBo`.
 - **ASP.NET WebForms postback** — A form POST carrying hidden fields such as `__VIEWSTATE`, `__VIEWSTATEGENERATOR`, and `__EVENTVALIDATION`, plus optional `__EVENTTARGET` and `__EVENTARGUMENT` to identify the initiating control.
 - **Control name** — Fully qualified WebForms name such as `ctl00$ContentPlaceHolder1$ctl00$ucDangNhap$txtTaiKhoa`; parsers locate controls by suffix (for example `txtTaiKhoa`, `txtMatKhau`, `btnDangNhap`).
 - **ViewState / EventValidation** — Hidden WebForms state fields round-tripped from the latest rendered form when posting back. The client rebuilds post data from the current page rather than hard-coding stale values.

@@ -11,7 +11,7 @@ This is an independent research and interoperability project. It is not affiliat
 
 | Package | What it does |
 | --- | --- |
-| [`@hcmiu/edusoft`](packages/edusoft) | Cookie-jar HTTP session, tolerant HTML parser, WebForms/AjaxPro protocol helpers, page parsers, registration configuration/catalog/39-field decision engine, orchestration client, and an ASP.NET WebForms/AjaxPro-compatible synthetic emulator. |
+| [`@hcmiu/edusoft`](packages/edusoft) | Cookie-jar HTTP session, tolerant HTML parser with hidden-link filtering, WebForms/AjaxPro protocol helpers, page parsers (including home/news/about, notifications, and profile password mode), registration configuration/catalog/39-field decision engine, orchestration client, and an ASP.NET WebForms/AjaxPro-compatible synthetic emulator. |
 | [`@hcmiu/blackboard`](packages/blackboard) | Public landing/login/guest/catalog client with nonce handling and session-cookie transport, OAuth2 client-credentials REST client with paging and typed wrappers, RestException parsing, and a synthetic Blackboard Learn emulator exposing the observed public flow and `/learn/api/public/v1|v3` endpoints. |
 
 ## Documentation
@@ -111,14 +111,14 @@ Every behavior is labeled by evidence strength in the research docs and code com
 
 Important boundaries:
 
-- **Edusoft:** core page structures, login/logout, menu, registration configuration, catalog payload, selection callback logic, and major academic pages were observed. The emulator preserves observed quirks and malformed-markup tolerance using synthetic student/course data.
-- **Blackboard:** the landing page, login form/nonce, failed-login page, guest-login behavior, unauthenticated catalog redirect, OAuth token errors, unauthenticated REST 401 response, and the Learn REST API contract were observed. **Authenticated Blackboard UI, logout, and authenticated API calls with real credentials were not captured live** because credentials were unavailable; those behaviors are inferred/emulated and explicitly marked as such. No brute-force or repeated login attempts were made.
+- **Edusoft:** core page structures, login/logout, menu, registration configuration, catalog payload, selection callback logic, all observed academic pages, home/news/about pages, notifications shell, profile password-change mode, and teaching-evaluation error surface were observed. The emulator preserves observed quirks and malformed-markup tolerance using synthetic student/course/news/notification data. Live pages with no rows/operations for the captured student (invoice rows, notification item rows, live password change) remain explicitly synthetic/inferred.
+- **Blackboard:** the landing page, login form/nonce, failed-login page, guest-login behavior, unauthenticated catalog redirect, OAuth token errors, unauthenticated REST 401 response, and the Learn REST API contract were observed, including fresh public recaptures. **Authenticated Blackboard UI, logout, and authenticated API calls with real credentials were not captured live**: no valid Blackboard-specific credentials were available, and the single live login attempt with the stored Edusoft student credential failed and was not retried. Those behaviors are inferred/emulated and explicitly marked as such. No brute-force or repeated login attempts were made.
 
 ## Data hygiene and target-content safety
 
 - No real credentials, session cookies, student PII, raw captured HTML, or raw API dumps are committed. Fixtures under `packages/*/test/fixtures/` are synthetic and use `.invalid` email domains.
 - Tests never probe live HCMIU hosts. Emulators bind loopback (`127.0.0.1`) and keep state in memory.
-- Live target content is treated as untrusted data. Captured Edusoft pages contain injected hidden SEO-spam anchors/links on several pages; the parsers ignore unrelated anchors, the emulators **never reproduce or follow those links**, and fixtures omit them. Removed/compromised page variants observed during capture are not turned into redirects or traffic.
+- Live target content is treated as untrusted data. Captured Edusoft pages contain injected hidden SEO-spam anchors/links in low-opacity, one-pixel-high containers; the parsers filter hidden/32-hex anchors, the emulators **never reproduce or follow those links**, and fixtures use only safe synthetic hidden markers to test filtering. Removed/compromised page variants observed during capture are not turned into redirects or traffic.
 - REA Evidence IDs identify live captures. The raw REA evidence bundle contains captured content and is intentionally kept outside the repository; only IDs and sanitized synthetic fixtures are committed.
 
 ## Repository layout
@@ -161,7 +161,7 @@ Important boundaries:
 - **Wire protocol:** `HttpSession` handles cookie scoping, redirects, and form posts; `AjaxProClient` sends `text/plain; charset=utf-8` JSON args, `X-AjaxPro-Method`, optional `X-AjaxPro-Token`, and parses `{value}` / `{error}` envelopes into typed values or `AjaxProRemoteError`.
 - **WebForms:** `extractFormState` preserves hidden/ViewState/EventValidation fields; `buildPostData` supports `__EVENTTARGET` / `__EVENTARGUMENT` and field overrides for login, auto-postbacks, paging and logout.
 - **Registration:** `getRegistration` extracts the observed 32-field `LoadDSKhoaLop_load(...)` configuration, registered courses and `mondphoc` filter panel. `selectCourse` parses the 39-field pipe-delimited server response and faithfully reproduces the observed callback decision tree (alerts, confirmations, persistence, replacement, online-course handling, and documented no-op quirks). Save/duplicate/delete flows preserve observed callback quirks including the delete HTML substring behavior.
-- **Parsers:** schedule (multi-line slots, week labels, tooltips, rowspan matrix), grades (four semesters + latest summary), final/midterm exams, curriculum, prerequisites, tuition, profile, feedback, e-invoice, and informational pages.
+- **Parsers:** schedule (multi-line slots, week labels, tooltips, rowspan matrix), grades (four semesters + latest summary), final/midterm exams (with print link), curriculum, prerequisites, tuition, profile (info/password mode), feedback, e-invoice, notifications shell/rows, and informational pages (home sections/news, news detail/list, about/system info, generic tables/links).
 
 ### Blackboard
 

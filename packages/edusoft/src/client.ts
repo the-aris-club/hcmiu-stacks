@@ -11,6 +11,7 @@ import {
   parseGradesPage,
   parseMenuLinks,
   parseMidtermExamsPage,
+  parseNotificationPage,
   parsePrerequisitesPage,
   parseProfilePage,
   parseSchedulePage,
@@ -25,6 +26,7 @@ import {
   type GradeRow,
   type GradesPage,
   type MenuLink,
+  type NotificationPage,
   type PrerequisitesPage,
   type ProfilePage,
   type SchedulePage,
@@ -140,7 +142,12 @@ export interface PostBackOptions {
 const LOGOUT_TARGET = 'ctl00$Header1$Logout1$lbtnLogOut';
 
 function pagePath(slug: string): string {
-  if (/^Default\.aspx(?:\?|$)/i.test(slug)) return slug.startsWith('/') ? slug : '/' + slug;
+  if (/^\/?Default\.aspx(?:\?|$)/i.test(slug)) return slug.startsWith('/') ? slug : '/' + slug;
+  if (/^page=/i.test(slug)) return '/Default.aspx?' + slug;
+  if (slug.includes('&')) {
+    const [page, ...rest] = slug.split('&');
+    return '/Default.aspx?page=' + encodeURIComponent(page ?? '') + '&' + rest.join('&');
+  }
   return '/Default.aspx?page=' + encodeURIComponent(slug);
 }
 
@@ -531,6 +538,45 @@ export class EdusoftClient {
     return { ...page, parsed: parseProfilePage(page.html) };
   }
 
+  async getPasswordChangePage(): Promise<EdusoftPage<ProfilePage>> {
+    const initial = await this.fetchAuthenticated('thaydoittcn');
+    const parsedInitial = parseProfilePage(initial.html);
+    if (parsedInitial.mode === 'password') {
+      return { ...initial, parsed: parsedInitial };
+    }
+    const link = parsedInitial.links.changePassword;
+    if (!link || !link.target) throw new EdusoftError('Password change link was not found');
+    const page = await this.postBack('thaydoittcn', {
+      html: initial.html,
+      currentUrl: initial.url,
+      eventTarget: link.target,
+      eventArgument: link.argument,
+    });
+    return { html: page.html, url: page.url, parsed: parseProfilePage(page.html) };
+  }
+
+  async changePassword(input: { current: string; next: string; confirm?: string }): Promise<EdusoftPage<ProfilePage>> {
+    const initial = await this.getPasswordChangePage();
+    const root = parseHtml(initial.html);
+    const currentInput = findInputBySuffix(root, 'txtMKHienTai');
+    const newInput = findInputBySuffix(root, 'txtMKMoi');
+    const confirmInput = findInputBySuffix(root, 'txtXacNhanMK');
+    if (!currentInput?.attrs.name || !newInput?.attrs.name || !confirmInput?.attrs.name) {
+      throw new EdusoftError('Password change fields were not found');
+    }
+    const page = await this.postBack('thaydoittcn', {
+      html: initial.html,
+      currentUrl: initial.url,
+      overrides: {
+        [currentInput.attrs.name]: input.current,
+        [newInput.attrs.name]: input.next,
+        [confirmInput.attrs.name]: input.confirm ?? input.next,
+      },
+      submitSuffix: 'btnLuuLai',
+    });
+    return { html: page.html, url: page.url, parsed: parseProfilePage(page.html) };
+  }
+
   async updateProfile(patch: { phone1?: string; phone2?: string; email1?: string; email2?: string }): Promise<EdusoftPage<ProfilePage>> {
     const initial = await this.fetchAuthenticated('thaydoittcn');
     const overrides: FieldOverrides = {};
@@ -598,6 +644,23 @@ export class EdusoftClient {
   async getInformationPage(slug = 'danhsachthongtin'): Promise<EdusoftPage<GenericPage>> {
     const page = await this.fetchAuthenticated(slug);
     return { ...page, parsed: parseGenericPage(page.html) };
+  }
+
+  async getNewsList(type: '0' | '1' = '0'): Promise<EdusoftPage<GenericPage>> {
+    return this.getInformationPage('danhsachthongtin&type=' + type);
+  }
+
+  async getNewsDetail(id: string): Promise<EdusoftPage<GenericPage>> {
+    return this.getInformationPage('chitietthongtin&id=' + encodeURIComponent(id));
+  }
+
+  async getAboutPage(): Promise<EdusoftPage<GenericPage>> {
+    return this.getInformationPage('thongtinsp');
+  }
+
+  async getNotifications(): Promise<EdusoftPage<NotificationPage>> {
+    const page = await this.fetchAuthenticated('xemthongbao');
+    return { ...page, parsed: parseNotificationPage(page.html) };
   }
 
   async getRegistration(): Promise<RegistrationPage> {

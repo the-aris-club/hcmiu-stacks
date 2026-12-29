@@ -5,8 +5,11 @@ import {
   findAll,
   findAllByTag,
   getTableRows,
+  isHiddenElement,
   parseHtml,
   type HtmlElement,
+  type HtmlNode,
+  type HtmlDocument,
 } from '../html';
 
 export interface SelectOption {
@@ -115,11 +118,36 @@ export interface MenuLink {
   text: string;
 }
 
+export interface PageLink {
+  text: string;
+  href: string;
+}
+
+const INJECTED_HASH_HREF = /^\/[0-9a-f]{32}\/?$/i;
+
+/**
+ * Collects anchors that are visible to the user and safe to treat as page
+ * links. Hidden injected anchors (root-relative 32-hex hashes and hidden
+ * containers) plus javascript: URLs are filtered out.
+ */
+export function collectVisibleLinks(root: HtmlNode | HtmlDocument): PageLink[] {
+  return findAllByTag(root, 'a')
+    .filter((anchor) => {
+      const href = anchor.attrs.href ?? '';
+      if (!href || /^javascript:/i.test(href)) return false;
+      if (INJECTED_HASH_HREF.test(href)) return false;
+      if (isHiddenElement(anchor)) return false;
+      return true;
+    })
+    .map((anchor) => ({ text: cleanText(elementText(anchor)), href: anchor.attrs.href ?? '' }));
+}
+
 export function parseMenuLinks(html: string): MenuLink[] {
   const root = parseHtml(html);
   const links: MenuLink[] = [];
   const seen = new Set<string>();
   for (const anchor of findAllByTag(root, 'a')) {
+    if (isHiddenElement(anchor)) continue;
     const href = anchor.attrs.href ?? '';
     const match = /default\.aspx\?([^#]*)/i.exec(href);
     if (!match) continue;
@@ -216,6 +244,7 @@ export interface GenericTable {
 
 export interface GenericTableOptions {
   skipWithControls?: boolean;
+  skipTable?: (table: HtmlElement) => boolean;
 }
 
 export function parseGenericTables(
@@ -224,6 +253,8 @@ export function parseGenericTables(
 ): GenericTable[] {
   const tables: GenericTable[] = [];
   for (const table of findAllByTag(root, 'table')) {
+    if (options.skipTable?.(table)) continue;
+    if (isHiddenElement(table)) continue;
     const directRows = getTableRows(table);
     if (directRows.length < 2) continue;
     if (findAllByTag(table, 'table').length > 0) continue;

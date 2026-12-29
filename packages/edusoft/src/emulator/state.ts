@@ -9,20 +9,18 @@ export interface EmulatorMenuItem {
 }
 
 export const EMULATOR_MENU: readonly EmulatorMenuItem[] = [
-  { slug: 'gioithieu', label: 'Giới thiệu' },
-  { slug: 'dkmonhoc', label: 'Đăng ký môn học' },
-  { slug: 'thoikhoabieu', label: 'Thời khóa biểu' },
-  { slug: 'xemlichthi', label: 'Lịch thi' },
-  { slug: 'xemlichthigk', label: 'Lịch thi giữa kỳ' },
-  { slug: 'xemhocphi', label: 'Học phí' },
-  { slug: 'xemdiemthi', label: 'Điểm thi' },
-  { slug: 'ctdtkhoisv', label: 'Chương trình đào tạo' },
-  { slug: 'xemmontienquyet', label: 'Môn tiên quyết' },
-  { slug: 'thaydoittcn', label: 'Thay đổi thông tin cá nhân' },
-  { slug: 'ykiensinhvien', label: 'Ý kiến sinh viên' },
-  { slug: 'hddt', label: 'Hóa đơn điện tử' },
-  { slug: 'thongtinsp', label: 'Thông tin sinh viên' },
-  { slug: 'danhsachthongtin', label: 'Danh sách thông tin' },
+  { slug: 'gioithieu', label: 'TRANG CHỦ' },
+  { slug: 'dkmonhoc', label: 'ĐĂNG KÝ MÔN HỌC' },
+  { slug: 'thoikhoabieu', label: 'XEM TKB' },
+  { slug: 'xemlichthi', label: 'LỊCH THI CUỐI KỲ' },
+  { slug: 'xemlichthigk', label: 'LỊCH THI GIỮA KỲ' },
+  { slug: 'xemhocphi', label: 'XEM HỌC PHÍ' },
+  { slug: 'xemdiemthi', label: 'XEM ĐIỂM' },
+  { slug: 'ctdtkhoisv', label: 'XEM CTĐT' },
+  { slug: 'xemmontienquyet', label: 'XEM MÔN TQ' },
+  { slug: 'thaydoittcn', label: 'SỬA TT CÁ NHÂN' },
+  { slug: 'ykiensinhvien', label: 'GÓP Ý KIẾN' },
+  { slug: 'hddt', label: 'HÓA ĐƠN ĐIỆN TỬ' },
 ];
 
 export interface SyntheticStudent {
@@ -469,6 +467,35 @@ export interface SyntheticSession {
   createdAt: number;
 }
 
+export interface SyntheticNewsItem {
+  id: string;
+  title: string;
+  date: string;
+  body: string;
+}
+
+export interface SyntheticNotification {
+  id: string;
+  sender: string;
+  subject: string;
+  date: string;
+}
+
+export const DEFAULT_SYNTHETIC_NEWS: readonly SyntheticNewsItem[] = [
+  {
+    id: '1001',
+    title: 'Thông báo đăng ký môn học',
+    date: '01/01/2027',
+    body: 'Sinh viên đăng ký môn học theo kế hoạch của nhà trường.',
+  },
+  {
+    id: '1002',
+    title: 'Thông báo lịch thi',
+    date: '02/01/2027',
+    body: 'Lịch thi được cập nhật trên trang lịch thi.',
+  },
+];
+
 export interface EdusoftEmulatorOptions {
   students?: SyntheticStudent[];
   courses?: SyntheticCourse[];
@@ -477,6 +504,8 @@ export interface EdusoftEmulatorOptions {
   registrationConfigValues?: readonly string[];
   invoices?: SyntheticInvoice[];
   initialFeedback?: SyntheticFeedback[];
+  news?: SyntheticNewsItem[];
+  notifications?: SyntheticNotification[];
   now?: () => number;
   sessionId?: () => string;
 }
@@ -509,6 +538,8 @@ export class EdusoftEmulatorStore {
   readonly registrations = new Map<string, UserRegistrationState>();
   readonly feedbacks = new Map<string, SyntheticFeedback[]>();
   readonly invoices: SyntheticInvoice[];
+  readonly news: SyntheticNewsItem[];
+  readonly notifications: SyntheticNotification[];
   readonly maxCredits: number;
   readonly mondphoc: number;
   readonly registrationConfig: RegistrationConfig;
@@ -535,6 +566,8 @@ export class EdusoftEmulatorStore {
       mondphoc: this.mondphoc,
     };
     this.invoices = [...(options.invoices ?? [])];
+    this.news = [...(options.news ?? DEFAULT_SYNTHETIC_NEWS)];
+    this.notifications = [...(options.notifications ?? [])];
     this.now = options.now ?? (() => Date.now());
     this.generateSessionId = options.sessionId ?? (() => Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2));
     for (const student of this.students) {

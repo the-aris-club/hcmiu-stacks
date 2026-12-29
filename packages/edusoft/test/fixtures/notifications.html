@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Xem thông báo</title></head>
+<body>
+<div id="content">
+  <span id="ContentPlaceHolder1_ctl00_lblTieuDe">XEM THÔNG BÁO</span>
+  <form method="post" action="./Default.aspx?page=xemthongbao" id="form1">
+    <input type="hidden" name="__EVENTTARGET" value="" />
+    <table class="bg">
+      <tr>
+        <td><input type="checkbox" id="ContentPlaceHolder1_ctl00_chkAll" name="ctl00$ContentPlaceHolder1$ctl00$chkAll" onclick="CheckAll(this.checked);" /></td>
+        <td><span id="ContentPlaceHolder1_ctl00_lblTitleNguoiGoi">Từ</span></td>
+        <td><span id="ContentPlaceHolder1_ctl00_lblTitleChuDe">Chủ đề</span></td>
+        <td><span id="ContentPlaceHolder1_ctl00_lblTitleNgayGoi">Ngày gởi</span></td>
+        <td>
+          <img id="ContentPlaceHolder1_ctl00_imgTitleAttach" src="Images/attach.png" alt="" />
+          <img id="ContentPlaceHolder1_ctl00_imgTitleXoaChon" src="Images/delete.gif" alt="" onclick="deleteThongBao('Bạn có muốn xoá những thông báo đã chọn không?','Vui lòng chọn thông báo cần xoá.');" />
+        </td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" id="ContentPlaceHolder1_ctl00_rptThongBao_chk_0" name="ctl00$ContentPlaceHolder1$ctl00$rptThongBao$ctl00$chk" value="1001" /></td>
+        <td>Phòng Đào Tạo</td>
+        <td>Thông báo đăng ký môn học</td>
+        <td>01/01/2027</td>
+      </tr>
+    </table>
+    <div><span id="ContentPlaceHolder1_ctl00_lblNguoiGoi">Người gởi:</span><span id="ContentPlaceHolder1_ctl00_lblVarNguoiGoi"></span></div>
+    <div><span id="ContentPlaceHolder1_ctl00_lblNgayGoi">Ngày gởi:</span><span id="ContentPlaceHolder1_ctl00_lblVarNgayGoi"></span></div>
+  </form>
+</div>
+</body></html>
