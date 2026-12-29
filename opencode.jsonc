@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "rea": {
+        "type": "local",
+        "command": [
+          "/Users/xirothedev/.nvm/versions/node/v22.23.4/bin/node",
+          "/Users/xirothedev/.npm/_npx/9b9809298fe40d2c/node_modules/.bin/rea",
+          "mcp"
+        ],
+        "disabled": false,
+        "environment": {
+          "JAVA_HOME": "/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home"
+        }
+      }
+    }
+  }
+}
