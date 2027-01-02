@@ -32,6 +32,7 @@ The platform is a commercial product whose source is public. No existing licence
 
 - The owner holds the copyright personally until a company exists, then transfers it before the first paid contract. The Aris Club is a brand name, not a legal party.
 - Contributors keep their copyright and sign a contributor agreement once. It lets the project relicense, sell and transfer their work, without payment. It replaces the Developer Certificate of Origin. No outside pull request is merged before it exists.
+- Contributors answer for what they submit, reviewed or not. Anyone who knowingly submits malicious code may be banned permanently, after being told the reason and given one chance to explain.
 - AI-written code is accepted when a person answers for it. The human design and decisions behind it are recorded, because Vietnamese law protects AI-assisted work only where a person contributed decisively.
 
 **Code reuse**
