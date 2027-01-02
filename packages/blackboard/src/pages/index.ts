@@ -5,3 +5,4 @@ export * from './portal';
 export * from './course';
 export * from './tools';
 export * from './dwr';
+export * from './calendar';

@@ -8,4 +8,5 @@ export * from './pages';
 export * from './public-client';
 export * from './student-client';
 export * from './rest';
+export * from './rest-operations';
 export * from './emulator';

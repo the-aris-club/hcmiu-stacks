@@ -1,3 +1,4 @@
+import { SpecResources } from './spec-resources';
 import { BlackboardError } from '../errors';
 import { BLACKBOARD_INVALID_LOGIN_MESSAGE } from '../pages/login';
 import type {
@@ -228,8 +229,13 @@ function restError(status: number, message: string, extras: Partial<RestExceptio
   return jsonResponse(restExceptionBody(status, message, extras), status);
 }
 
+/** Responses meaning "no hand-written route", as opposed to a missing record. */
+const UNROUTED = new WeakSet<Response>();
+
 function notFoundResponse(): Response {
-  return restError(404, 'Resource not found.');
+  const response = restError(404, 'Resource not found.');
+  UNROUTED.add(response);
+  return response;
 }
 
 async function readFormData(request: Request): Promise<Record<string, string>> {
@@ -382,6 +388,7 @@ function paginate<T>(
 }
 
 export class BlackboardEmulator {
+  private readonly specResources = new SpecResources();
   readonly store: BlackboardEmulatorStore;
   private server: ReturnType<typeof Bun.serve> | null = null;
   private boundUrl: string | null = null;
@@ -461,6 +468,25 @@ export class BlackboardEmulator {
   async handle(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const path = normalizePath(url.pathname);
+
+    if (path === '/webapps/calendar/calendarData/selectedCalendarEvents' || path.startsWith('/bbcswebdav/')) {
+      if (request.method !== 'GET') return textResponse('Method Not Allowed', 405);
+      const auth = this.requireStudentSession(request, url);
+      if (auth instanceof Response) return auth;
+      if (path.startsWith('/bbcswebdav/')) return textResponse('Synthetic course file', 200);
+      return jsonResponse([
+        {
+          id: 'synthetic-event-1',
+          title: 'Synthetic assignment due',
+          start: '2027-01-10T16:00:00.000Z',
+          end: '2027-01-10T16:00:00.000Z',
+          calendarId: 'demo',
+          calendarName: 'Synthetic course',
+          eventType: 'Assignment',
+          allDay: false,
+        },
+      ]);
+    }
 
     if (path.startsWith('/learn/api/public/')) {
       return this.handleRestApi(request, url, path);
@@ -1657,7 +1683,7 @@ export class BlackboardEmulator {
 
     const apiMatch = /^\/learn\/api\/public\/(v1|v3)(\/.*)?$/.exec(path);
     if (!apiMatch) {
-      return notFoundResponse();
+      return (await this.specResources.handle(request, path)) ?? notFoundResponse();
     }
     const version = apiMatch[1] ?? 'v1';
     const restPath = apiMatch[2] ?? '';
@@ -1666,7 +1692,11 @@ export class BlackboardEmulator {
       .filter((segment) => segment.length > 0)
       .map((segment) => decodeSegment(segment));
 
-    return this.routeRestResource(method, url, version, segments);
+    // Hand-written routes win; anything they do not know falls through to the spec handler.
+    const spec = request.clone();
+    const handWritten = this.routeRestResource(method, url, version, segments);
+    if (!UNROUTED.has(handWritten) && handWritten.status !== 405) return handWritten;
+    return (await this.specResources.handle(spec, path)) ?? handWritten;
   }
 
   private handleTokenRequest(request: Request, url: URL): Response {

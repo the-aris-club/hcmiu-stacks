@@ -20,6 +20,10 @@ Vocabulary shared across `@hcmiu/edusoft`, `@hcmiu/blackboard`, tests, and docum
 - **Write** — A request that can change state on a target system. Refused unless the caller opted in.
 - **Read POST** — A POST known to change nothing (login, filtering, search). Any unrecognised POST counts as a write.
 
+## Coverage terms
+
+- **Coverage matrix** — The list of every feature by system and role with its evidence level. The work is complete when no row is unclassified.
+
 ## Role terms
 
 - **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for course offerings.

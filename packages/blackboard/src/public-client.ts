@@ -451,6 +451,16 @@ export class BlackboardClient {
     return requestInit;
   }
 
+  /** A GET without redirect following or body decoding, for binary responses. */
+  protected async fetchRawResponse(url: string): Promise<Response> {
+    const headers = this.mergeHeaders({});
+    const cookieHeader = this.cookieJar.getCookieHeader(url);
+    if (cookieHeader) headers.set('cookie', cookieHeader);
+    const response = await this.fetchImpl(url, this.buildInit({}, headers));
+    this.cookieJar.storeFromResponse(response.headers, url);
+    return response;
+  }
+
   /** Sends one HTTP request without following redirects, storing any Set-Cookie headers. */
   private async sendOnce(url: string, init: RawRequestInit): Promise<FetchResult> {
     const method = (init.method ?? 'GET').toUpperCase();

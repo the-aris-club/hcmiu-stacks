@@ -9,4 +9,5 @@ export * from './webforms';
 export * from './pages';
 export * from './registration';
 export * from './client';
+export * from './ics';
 export * from './emulator';

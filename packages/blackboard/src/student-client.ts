@@ -1,4 +1,5 @@
-import { BlackboardSessionError } from './errors';
+import { BlackboardError, BlackboardHttpError, BlackboardSessionError } from './errors';
+import { parseCalendarEvents, type CalendarEvent } from './pages/calendar';
 import { parseCatalogPage, type CatalogPage } from './pages/catalog';
 import {
   parseAnnouncementsPage,
@@ -249,6 +250,49 @@ export class BlackboardStudentClient extends BlackboardClient {
     path += '&mode=view';
     const raw = await this.fetchAuthenticated(path);
     return { ...raw, assignment: parseAssignmentPage(raw.html, raw.url) };
+  }
+
+  /** Calendar events in a time window (observed JSON endpoint of the web calendar). */
+  async fetchCalendarEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
+    const raw = await this.fetchAuthenticated(
+      `/webapps/calendar/calendarData/selectedCalendarEvents?start=${from.getTime()}&end=${to.getTime()}`,
+    );
+    return parseCalendarEvents(raw.html);
+  }
+
+  /**
+   * Downloads a course file from a /bbcswebdav/ link on this host. The link shape
+   * is observed; the download response itself is inferred.
+   */
+  async downloadFile(href: string, options: { maxBytes?: number } = {}): Promise<{ bytes: Uint8Array; contentType: string | null; url: string }> {
+    const maxBytes = options.maxBytes ?? 50 * 1024 * 1024;
+    const origin = new URL(this.baseUrl).origin;
+    let url = new URL(href, this.baseUrl + '/');
+    for (let hop = 0; hop < 5; hop += 1) {
+      if (url.origin !== origin || !url.pathname.startsWith('/bbcswebdav/')) {
+        throw new BlackboardError('Refusing to download from outside /bbcswebdav/ on this host: ' + url.pathname);
+      }
+      const response = await this.fetchRawResponse(url.toString());
+      const location = response.headers.get('location');
+      if (response.status >= 300 && response.status < 400 && location) {
+        url = new URL(location, url);
+        continue;
+      }
+      if (!response.ok) {
+        throw new BlackboardHttpError({ status: response.status, method: 'GET', url: url.toString() });
+      }
+      const chunks: Uint8Array[] = [];
+      let size = 0;
+      for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
+        size += chunk.byteLength;
+        if (size > maxBytes) throw new BlackboardError(`Download exceeds ${maxBytes} bytes`);
+        chunks.push(chunk);
+      }
+      const bytes = new Uint8Array(size);
+      chunks.reduce((offset, chunk) => (bytes.set(chunk, offset), offset + chunk.byteLength), 0);
+      return { bytes, contentType: response.headers.get('content-type'), url: url.toString() };
+    }
+    throw new BlackboardError('Too many redirects while downloading');
   }
 
   /** Fetches the My Grades page for a course. */

@@ -100,6 +100,10 @@ try {
 }
 ```
 
+## Coverage
+
+[docs/coverage.md](docs/coverage.md) lists each feature by system and role, with its evidence level and what is still unknown.
+
 ## Writes are locked
 
 Every client refuses requests that can change server state unless it is constructed with `allowWrites: true` ([ADR 0006](docs/adr/0006-write-lock-and-all-role-scope.md)). Examples that register courses or save data need the flag, and it should only point at the emulators.

@@ -1,3 +1,4 @@
+import { LEARN_OPERATIONS, type LearnOperation } from './rest-operations';
 import { BlackboardApiError, BlackboardError, BlackboardWriteBlockedError } from './errors';
 import type {
   Attempt,
@@ -66,6 +67,23 @@ export interface BlackboardRestClientOptions {
   tokenPath?: string;
   /** Permits requests that can change server state. Off by default (ADR 0006). */
   allowWrites?: boolean;
+}
+
+export interface CallOptions extends RequestOptions {
+  /** Values for the {placeholders} in the operation path. */
+  params?: Record<string, string>;
+}
+
+function splitOperation(operation: LearnOperation, params: Record<string, string> = {}): [string, string] {
+  if (!(operation in LEARN_OPERATIONS)) throw new BlackboardError('Unknown Learn operation: ' + operation);
+  const [method, template] = operation.split(' ') as [string, string];
+  const path = template.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = params[name];
+    // "." and ".." would be resolved away by URL parsing and hit another resource.
+    if (!value || value === '.' || value === '..') throw new BlackboardError(`Missing or invalid path parameter "${name}" for ${operation}`);
+    return encodeURIComponent(value);
+  });
+  return [method, path];
 }
 
 export interface RequestOptions {
@@ -335,7 +353,7 @@ export class BlackboardRestClient {
 
     let body: BodyInit | undefined;
     if (options.body !== undefined && options.body !== null) {
-      if (typeof options.body === 'string') {
+      if (typeof options.body === 'string' || options.body instanceof FormData) {
         body = options.body;
       } else if (options.body instanceof URLSearchParams) {
         body = options.body;
@@ -405,6 +423,25 @@ export class BlackboardRestClient {
       }
     }
     return url;
+  }
+
+  /**
+   * Calls any operation in the published Learn spec. Path placeholders are
+   * filled from options.params. Writes still require allowWrites.
+   */
+  async call<T = unknown>(operation: LearnOperation, options: CallOptions = {}): Promise<T> {
+    const [method, path] = splitOperation(operation, options.params);
+    return this.request<T>(method, path, options);
+  }
+
+  /** Downloads the bytes of a GET operation such as an attachment download. */
+  async download(operation: LearnOperation, options: CallOptions = {}): Promise<Uint8Array> {
+    const [method, path] = splitOperation(operation, options.params);
+    if (method !== 'GET') throw new BlackboardError('download() only accepts GET operations');
+    const url = this.resolveUrl(path, options.query);
+    const response = await this.sendApiRequest(method, url, options, await this.getAccessToken());
+    if (!response.ok) await this.handleApiResponse(method, url.toString(), response);
+    return new Uint8Array(await response.arrayBuffer());
   }
 
   private collectPages<T>(
