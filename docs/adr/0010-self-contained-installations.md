@@ -1,6 +1,6 @@
 # ADR 0010: Self-contained installations, data in Vietnam by default
 
-- Status: Accepted
+- Status: Accepted; security updates and licence keys are added by [ADR 0014](0014-adoption-and-customisation.md)
 - Date: 2027-01-02
 - Builds on: [ADR 0007](0007-independent-project-and-data-boundary.md), [ADR 0009](0009-mvp-full-term-on-one-platform.md)
 

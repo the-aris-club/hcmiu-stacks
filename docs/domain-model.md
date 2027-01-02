@@ -63,7 +63,7 @@ Each concept has one owning module, and only that module writes it. Others read 
 
 | Module | Owns |
 | --- | --- |
-| Identity | Person, platform account, role assignment and role scope |
+| Identity | Person, platform account, role, role assignment and role scope |
 | Organisation | Faculty, department, room |
 | Curriculum | Programme, curriculum, course, prerequisites and other course relations, academic rule set |
 | Student records | Programme study, student cohort class, published course grade, grade correction, course result, academic warning, hold |
@@ -72,15 +72,15 @@ Each concept has one owning module, and only that module writes it. Others read 
 | Learning | Course site, material, placement, class announcement, discussion, attendance |
 | Assessment | Assignment, submission, question bank, online test, test attempt, mark, gradebook item, grade component, draft course grade |
 | Exams | Exam, exam sitting, invigilation assignment, exam bar |
-| Tuition | Charge, reduction, payment, balance |
+| Tuition | Fee rule set, charge, reduction, payment, balance |
 | Requests | Student request and its approval steps |
 
-Notifications, file storage, audit log, import and export are shared platform services, not domain modules.
+Notifications, file storage, audit log, import and export, configuration profile, licence and plugins are shared platform services, not domain modules.
 
 ## Hand-overs between modules
 
 - **Registration to enrollment.** A registration holds a place. Once accepted, it produces an enrollment; rosters, grades and charges depend only on the enrollment.
-- **Publishing a grade.** The draft course grade stays in Assessment. When the Instructor publishes, Student records creates the official course grade and is its only source from then on. Later changes to marks do not alter it; the Instructor must ask for a grade correction.
+- **Publishing a grade.** The draft course grade stays in Assessment. When the Instructor, or the office the university chose to check grades, publishes it, Student records creates the official course grade and is its only source from then on. Later changes to marks do not alter it; the Instructor must ask for a grade correction, which someone else approves.
 - **Unpaid tuition.** Tuition asks Student records to place or lift a hold. Registration and Exams read the hold and never work out the debt themselves.
 - **Absence.** Learning records attendance. Exams decides the exam bar from it.
 - **Student requests.** Requests runs the approval. The module that owns the record then makes the change.

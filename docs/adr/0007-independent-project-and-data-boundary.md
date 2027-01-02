@@ -1,6 +1,6 @@
 # ADR 0007: Independent project, no real data without written permission
 
-- Status: Accepted
+- Status: Accepted; "open-source" no longer applies, see [ADR 0014](0014-adoption-and-customisation.md)
 - Date: 2027-01-02
 
 ## Context

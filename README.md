@@ -1,13 +1,13 @@
 # Hocxa
 
-**The open-source campus platform, from registration to classroom.**
-Nền tảng đại học mã nguồn mở, từ đăng ký môn đến lớp học.
+**The campus platform, from registration to classroom.**
+Nền tảng đại học, từ đăng ký môn đến lớp học.
 
 Hocxa (Vietnamese: *Học Xá*) brings a university's academic portal and its learning management system into one platform that each university runs itself. It is built by The Aris Club. HCMIU is the first target university, not a sponsor: the project is not affiliated with or endorsed by HCMIU, Edusoft or Anthology/Blackboard.
 
 ## Status
 
-Planning. No platform code exists yet; decisions are tracked on the [platform map](https://github.com/the-aris-club/hocxa-lms/issues/10). The platform will be licensed AGPL-3.0-or-later ([ADR 0011](docs/adr/0011-agpl-licence-and-code-reuse.md)); the licence files are not in place yet. The technology stack is set in [ADR 0012](docs/adr/0012-technology-stack-and-replaceable-services.md).
+Planning. No platform code exists yet; decisions are tracked on the [platform map](https://github.com/the-aris-club/hocxa-lms/issues/10). The platform will be a commercial product with public source: a university needs a yearly licence to run it ([ADR 0014](docs/adr/0014-adoption-and-customisation.md)). The licence text is [not settled yet](https://github.com/the-aris-club/hocxa-lms/issues/45), and until it is, no licence is granted. The technology stack is set in [ADR 0012](docs/adr/0012-technology-stack-and-replaceable-services.md).
 
 What the repository holds today is research on the two systems the platform replaces at HCMIU:
 

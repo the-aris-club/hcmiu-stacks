@@ -1,6 +1,6 @@
 # ADR 0013: One domain model, each record owned by one module
 
-- Status: Accepted
+- Status: Accepted; who publishes a course grade is extended by [ADR 0014](0014-adoption-and-customisation.md)
 - Date: 2027-01-02
 - Builds on: [ADR 0008](0008-standalone-system-of-record.md), [ADR 0009](0009-mvp-full-term-on-one-platform.md)
 
