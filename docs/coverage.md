@@ -14,7 +14,7 @@ Every feature by system and role (ticket #5). Evidence labels are defined in [GL
 | Profile, notifications, feedback | Student | Observed shell; saved results inferred | `client.ts` | Done |
 | Registration: catalog, filters, selection rules | Student | Observed | `registration/` | Done |
 | Registration save/delete, profile and password save, feedback submit | Student | Inferred/synthetic, never run live | `client.ts` (needs `allowWrites`) | Done against emulator |
-| Schedule to ICS | Student | Slot dates observed; period clock times unknown | `ics.ts` | Done; caller supplies period times |
+| Schedule to ICS | Student | Slot dates observed; periods 1-12 from public IU notices; 13-16 unknown | `ics.ts` | Done |
 | Any lecturer feature | Instructor | Unknown: no account, no public source found | none | Blocked on evidence |
 | Any staff or admin feature | Administrator | Unknown: no account, no public source found | none | Blocked on evidence |
 

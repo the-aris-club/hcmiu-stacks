@@ -16,6 +16,11 @@ describe('scheduleToIcs', () => {
     expect(ics).toContain('SUMMARY:Demo\\, course');
   });
 
+  test('defaults to the published IU period table', () => {
+    // periods 1-2: 08:00 to 09:40 in Vietnam
+    expect(scheduleToIcs({ slots: [slot] })).toContain('DTEND:20270118T024000Z');
+  });
+
   test('skips slots it cannot time', () => {
     expect(scheduleToIcs({ slots: [slot] }, {})).not.toContain('VEVENT');
   });

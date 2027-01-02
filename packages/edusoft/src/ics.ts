@@ -1,11 +1,27 @@
 import type { SchedulePage } from './pages/schedule';
 
-/**
- * Wall-clock start and end of each numbered period in Vietnam time, e.g.
- * { 1: ['08:00', '08:50'] }. The official HCMIU period table is unknown, so the
- * caller must supply it.
- */
+/** Wall-clock start and end of each numbered period in Vietnam time. */
 export type PeriodTimes = Record<number, [start: string, end: string]>;
+
+/**
+ * Periods 1-12 as published in IU timetable notices (cohorts 2024 and 2026,
+ * edusoftweb chitietthongtin ids 1454 and 1638). Evening periods 13-16 appear in
+ * graduate timetables but their clock times are unknown.
+ */
+export const HCMIU_PERIODS: PeriodTimes = {
+  1: ['08:00', '08:50'],
+  2: ['08:50', '09:40'],
+  3: ['09:40', '10:30'],
+  4: ['10:35', '11:25'],
+  5: ['11:25', '12:15'],
+  6: ['12:15', '13:05'],
+  7: ['13:15', '14:05'],
+  8: ['14:05', '14:55'],
+  9: ['14:55', '15:45'],
+  10: ['15:50', '16:40'],
+  11: ['16:40', '17:30'],
+  12: ['17:30', '18:20'],
+};
 
 const WEEKDAY = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const OFFSET_MS = 7 * 3_600_000;
@@ -27,7 +43,7 @@ function at(day: number, time: string): Date {
 }
 
 /** One weekly event per slot. Slots without dates or period times are skipped. */
-export function scheduleToIcs(page: Pick<SchedulePage, 'slots'>, periods: PeriodTimes, now = new Date()): string {
+export function scheduleToIcs(page: Pick<SchedulePage, 'slots'>, periods: PeriodTimes = HCMIU_PERIODS, now = new Date()): string {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//hcmiu-stacks//edusoft//EN'];
   for (const slot of page.slots) {
     const from = parseDate(slot.startDate);

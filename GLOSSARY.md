@@ -30,6 +30,8 @@ Vocabulary shared across `@hcmiu/edusoft`, `@hcmiu/blackboard`, tests, and docum
 - **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for course offerings.
 - **Instructor** — A person who teaches a course: manages its content, assessments, roster and grades. Vietnamese "giáo viên" / "giảng viên".
 - **Administrator** — A person who manages the system itself: users, terms, courses and enrollments across the institution.
+- **Academic adviser** — A lecturer responsible for one student class: approves course registration, follows results and progress. Vietnamese "cố vấn học tập".
+- **Teaching assistant** — A person granted grading rights in a course by its Instructor. Vietnamese "trợ giảng".
 
 ## Edusoft terms
 
