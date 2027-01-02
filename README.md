@@ -7,7 +7,7 @@ Hocxa (Vietnamese: *Học Xá*) brings a university's academic portal and its le
 
 ## Status
 
-Planning. No platform code exists yet; decisions are tracked on the [platform map](https://github.com/the-aris-club/hocxa-lms/issues/10). The platform will be licensed AGPL-3.0-or-later ([ADR 0011](docs/adr/0011-agpl-licence-and-code-reuse.md)); the licence files are not in place yet.
+Planning. No platform code exists yet; decisions are tracked on the [platform map](https://github.com/the-aris-club/hocxa-lms/issues/10). The platform will be licensed AGPL-3.0-or-later ([ADR 0011](docs/adr/0011-agpl-licence-and-code-reuse.md)); the licence files are not in place yet. The technology stack is set in [ADR 0012](docs/adr/0012-technology-stack-and-replaceable-services.md).
 
 What the repository holds today is research on the two systems the platform replaces at HCMIU:
 

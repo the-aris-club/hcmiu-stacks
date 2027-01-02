@@ -39,6 +39,8 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **Public instance** — The openly hosted copy of the platform that anyone can use with seed data. It represents a fictional university.
 - **Installation** — A copy of the platform that a university runs itself, holding that university's own data.
 - **Bundled service** — A supporting service, such as the mail server or file storage, that ships with every installation and runs on the university's own machines.
+- **Replaceable service** — A supporting function, such as the cache or file storage, whose provider an installation can change by configuration. The default provider covers every feature.
+- **Adapter** — The part of the platform that connects one replaceable service or external provider to the interface the rest of the platform uses.
 - **External provider** — A third-party service a university already uses, such as Microsoft 365 or Google Workspace. The platform never needs one to operate.
 - **Integration** — An optional connection through which an installation carries out tasks at an external provider. Off until an administrator turns it on.
 - **Seed data** — The prepared data a public instance starts with: synthetic, or public data whose licence allows the use. Never personal data about real people.
