@@ -49,8 +49,12 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **MVP** — The first complete release, also called v1: a fictional university can run one full term on it without any old system.
 - **Related system** — A system beside Edusoft and Blackboard that a university uses for campus work, such as request forms, surveys or fee payment at HCMIU.
 - **Platform account** — The one account a person uses to sign in to every site of the platform, whatever roles they hold.
+- **Service subscription** — A yearly fee an organisation pays for hosting, set-up, migration, support or training. It never buys the right to use the software, which is free for everyone.
 
 ## Delivery terms
 
-- **Low-trust PR** — A pull request that only the owner merges, because it touches sign-in, authorisation, grades, tuition, registration, personal data, migration, module boundaries, CI, branch protection or the delivery workflow. A doubtful case is low trust.
+- **Copied code** — Code taken from another project into this repository, changed or not, with its source and licence recorded. A package dependency is not copied code.
+- **Reference-only source** — A project that may be studied but never copied from.
+- **Sign-off** — A person's statement that they have the right to contribute a change and answer for it, whoever or whatever wrote it.
+- **Low-trust PR** — A pull request that only the owner merges, because it touches sign-in, authorisation, grades, tuition, registration, personal data, migration, module boundaries, CI, branch protection or the delivery workflow, or contains copied code. A doubtful case is low trust.
 - **High-trust PR** — Any other pull request. It merges without the owner once an independent review and CI pass. The name describes the change, not its author.
