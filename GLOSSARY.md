@@ -29,7 +29,7 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 
 - **Role** — A named set of responsibilities a person holds on the platform, always within a role scope. It is not a job title or an office; one person may hold several.
 - **Role scope** — The part of the university a role applies to: the whole institution, one faculty, one class section or one student cohort class.
-- **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for course offerings. Vietnamese "sinh viên".
+- **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for class sections. Vietnamese "sinh viên".
 - **Instructor** — A person who teaches a class section: manages its content, assessments and roster, and enters and publishes its grades. Vietnamese "giảng viên". _Avoid_: "giáo viên", lecturer, teacher.
 - **Teaching assistant** — A person an Instructor appoints to help in one class section: marks work, enters draft grades, and runs discussions and attendance, but never publishes grades. May be a Student, but not in a class section they are taking. Vietnamese "trợ giảng".
 - **Academic adviser** — A person assigned to one student cohort class: follows its members' results and approves their course registration, but never changes grades. Being an Instructor does not make someone an adviser. Vietnamese "cố vấn học tập".
@@ -40,6 +40,77 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **System administrator** — A person who manages the installation itself: accounts, role assignments, configuration, integrations and audit logs. Holds no access to grades or tuition through this role. Vietnamese "quản trị hệ thống". _Avoid_: "Administrator" alone, which in documents about an old system means that system's own administrator.
 - **Invigilation assignment** — The task of supervising one exam sitting, given to a person who already has a platform account. It is not a role.
 - **Student cohort class** — A group of students kept together for their whole programme under one Academic adviser. Vietnamese "lớp sinh viên". _Avoid_: "class" alone, which is easily confused with a class section, where one course is taught.
+
+## People and identity terms
+
+- **Person** — One human being known to an installation, whether or not they have a platform account. Vietnamese "người".
+- **External identifier** — A code that another system or an office gives to a record, such as a student number, staff number or old-system key. The platform stores it but never relies on it to tell records apart. Vietnamese "mã định danh ngoài".
+
+## Academic structure terms
+
+- **Programme** — A course of study leading to a degree, such as Computer Science. It outlives any single version of its content. Vietnamese "chương trình đào tạo". _Avoid_: major, which is not always the same thing.
+- **Curriculum** — One version of a programme: its required courses, elective groups and standard plan, applied to named admission cohorts. Once applied it is never overwritten; a change makes a new version. Vietnamese "khung chương trình".
+- **Admission cohort** — The students admitted in the same intake year. Vietnamese "khóa tuyển sinh". _Avoid_: "cohort" alone, which is easily confused with a student cohort class.
+- **Programme study** — One Student following one programme, with its own admission cohort, curriculum and status. A person who changes programme, studies two, or returns after leaving has more than one. Vietnamese "quá trình học".
+- **Course** — A lasting entry in the catalogue, with a code, name and credits, not tied to any term. Vietnamese "học phần". _Avoid_: "môn học", subject.
+- **Prerequisite** — A course that must be passed before another is taken. Vietnamese "học phần tiên quyết".
+- **Prior course** — A course that must have been taken, though not necessarily passed, before another. Vietnamese "học phần học trước".
+- **Corequisite** — A course that must be taken at the same time as another. Vietnamese "học phần song hành".
+- **Equivalent course** — A course a curriculum accepts in place of another. Vietnamese "học phần tương đương".
+- **Academic rule set** — A dated version of the academic rules, such as the grading scale, pass mark, rounding, credit limits and warning criteria. It applies to a programme study, so Students in one class section may follow different ones. Vietnamese "bộ quy chế".
+- **Faculty** — An academic unit that runs programmes and courses; each installation chooses the name it shows, such as "School". Vietnamese "khoa".
+- **Department** — An optional unit within a faculty, used only for grouping. Vietnamese "bộ môn".
+- **Academic year** — A year of study that contains terms. Vietnamese "năm học".
+- **Term** — A main or summer teaching period within one academic year. Registration, exam and payment periods are dates within a term, not terms of their own. Vietnamese "học kỳ". _Avoid_: semester.
+- **Course offering** — One course opened in one term. Vietnamese "học phần mở trong kỳ".
+- **Class section** — One group of a course offering, with its own Instructors, schedule and capacity. Students register for it and are enrolled in it. Vietnamese "lớp học phần". _Avoid_: "class" or "group" alone.
+- **Section part** — A part of a class section, such as a lab group, with its own schedule, teacher, capacity and roster. It has no enrollment, grade or fee of its own; a Student chooses it while registering for the class section. Vietnamese "tổ thực hành".
+- **Meeting pattern** — The weekly rule for when and where a class section or section part meets, used to detect clashes. Vietnamese "lịch học".
+- **Class meeting** — One dated occurrence of teaching, which may be cancelled, moved or added. Attendance is taken against it. Vietnamese "buổi học".
+
+## Registration and enrollment terms
+
+- **Registration round** — A period within a term when named groups of Students may register, adjust or cancel under its own rules. A term may have several. Vietnamese "đợt đăng ký".
+- **Registration** — A Student's request for a place in a class section. It holds the place while it waits for approval, and it may be refused or cancelled. Vietnamese "đăng ký học phần".
+- **Enrollment** — A Student's official membership of a class section, created when a registration is accepted or directly by an Academic Affairs officer. Rosters, grades and fees depend on it. Dropping or withdrawing changes its status and never deletes it. Vietnamese "ghi danh".
+- **Course attempt** — One occasion on which a Student takes a course, seen through its enrollment and course grade. All attempts are kept. Vietnamese "lần học". _Avoid_: "attempt" alone, which is easily confused with a test attempt.
+- **Hold** — A block on named actions, such as registering or sitting exams, with a reason and a person or rule that placed it. Unpaid tuition is one kind. Vietnamese "tạm khóa".
+- **Academic warning** — A formal decision about a programme study after a results review. The platform proposes; people decide. Vietnamese "cảnh báo học vụ". _Avoid_: probation.
+- **Student request** — A Student's application for a decision, with a type and a status. An approved request never changes records by itself; the area that owns the record makes the change. Vietnamese "đơn của sinh viên".
+
+## Learning terms
+
+- **Course site** — The online space of one class section. Vietnamese "trang lớp học".
+- **Material** — A piece of teaching content, such as slides or a link. Vietnamese "học liệu".
+- **Placement** — The appearance of one material on one course site. A material may have several; copying a site makes new placements. Vietnamese "vị trí đăng".
+
+## Grade and exam terms
+
+- **Assessment** — A piece of work in a class section that an Instructor sets and that can be marked, such as an assignment, quiz or class test. Vietnamese "bài đánh giá".
+- **Assignment** — An assessment answered by handing in work. Vietnamese "bài tập".
+- **Submission** — The work one Student hands in for an assignment. Vietnamese "bài nộp".
+- **Online test** — An assessment answered question by question on the platform. Vietnamese "bài kiểm tra trực tuyến".
+- **Test attempt** — One Student's sitting of an online test, fixed to the question versions shown at the time. Vietnamese "lượt làm bài".
+- **Question bank** — The versioned questions belonging to a course, reused across terms and class sections. Vietnamese "ngân hàng câu hỏi".
+- **Mark** — The result of one Student on one assessment or exam. Vietnamese "điểm bài".
+- **Gradebook item** — One column of a class section's gradebook, such as Quiz 3. Vietnamese "cột điểm".
+- **Grade component** — A weighted part of a course grade, such as coursework at 20%, made of one or more gradebook items. Its weight is set for the whole course offering. Vietnamese "điểm thành phần".
+- **Course grade** — A Student's overall result in a class section. It is official once published; after that it changes only through a grade correction. Vietnamese "điểm học phần". _Avoid_: final grade, which is confused with the final exam's mark.
+- **Grade correction** — A recorded change to a published course grade, with its reason and who made it. Vietnamese "sửa điểm".
+- **Course result** — The outcome of one course within a programme study, derived from its course attempts by the academic rule set. Transcripts and averages use it. Vietnamese "kết quả học phần".
+- **Exam** — A midterm or final examination of one course offering, shared by its class sections and held at a set time in set rooms. Instructors run midterms; Testing officers run finals. Vietnamese "kỳ thi".
+- **Exam sitting** — One time and one room of an exam, with its list of candidates. It may hold candidates from several exams. Vietnamese "ca thi".
+- **Exam bar** — The loss of the right to sit an exam in one enrollment, for example through absence. Vietnamese "cấm thi". _Avoid_: hold.
+- **Grade appeal** — A student request to have a published grade or mark reviewed. Vietnamese "phúc khảo".
+- **Exam postponement** — A student request to sit an exam at a later session for a justified reason. Vietnamese "hoãn thi".
+
+## Tuition terms
+
+- **Tuition** — The area covering what Students owe and pay for their study. It is not a record. Vietnamese "học phí".
+- **Charge** — An amount a Student owes, normally arising from an enrollment. It is corrected by a further entry, never edited. Vietnamese "khoản phải thu".
+- **Reduction** — An entry that lowers what a Student owes, such as an exemption. Vietnamese "miễn giảm".
+- **Payment** — An entry recording money received from or for a Student. Vietnamese "khoản thanh toán".
+- **Balance** — What a Student still owes or has in credit, always calculated from charges, reductions and payments. Vietnamese "số dư".
 
 ## Platform terms
 
