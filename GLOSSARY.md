@@ -27,11 +27,19 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 
 ## Role terms
 
-- **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for course offerings.
-- **Instructor** — A person who teaches a course: manages its content, assessments, roster and grades. Vietnamese "giáo viên" / "giảng viên".
-- **Administrator** — A person who manages the system itself: users, terms, courses and enrollments across the institution.
-- **Academic adviser** — A lecturer responsible for one student class: approves course registration, follows results and progress. Vietnamese "cố vấn học tập".
-- **Teaching assistant** — A person granted grading rights in a course by its Instructor. Vietnamese "trợ giảng".
+- **Role** — A named set of responsibilities a person holds on the platform, always within a role scope. It is not a job title or an office; one person may hold several.
+- **Role scope** — The part of the university a role applies to: the whole institution, one faculty, one class section or one student cohort class.
+- **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for course offerings. Vietnamese "sinh viên".
+- **Instructor** — A person who teaches a class section: manages its content, assessments and roster, and enters and publishes its grades. Vietnamese "giảng viên". _Avoid_: "giáo viên", lecturer, teacher.
+- **Teaching assistant** — A person an Instructor appoints to help in one class section: marks work, enters draft grades, and runs discussions and attendance, but never publishes grades. May be a Student, but not in a class section they are taking. Vietnamese "trợ giảng".
+- **Academic adviser** — A person assigned to one student cohort class: follows its members' results and approves their course registration, but never changes grades. Being an Instructor does not make someone an adviser. Vietnamese "cố vấn học tập".
+- **Faculty officer** — A person who handles one faculty's academic administration: receives grade appeals and exception requests and follows the faculty's class sections. Vietnamese "cán bộ khoa". _Avoid_: faculty secretary, dean (job titles).
+- **Academic Affairs officer** — A person who manages the institution's academic records: curricula, courses, terms, class sections, registration rounds, enrollments and official grades. Vietnamese "cán bộ đào tạo".
+- **Finance officer** — A person who manages tuition: fees, reductions, payments, balances and reconciliation. Vietnamese "cán bộ tài chính".
+- **Testing officer** — A person who organises final exams: schedule, rooms, invigilation, eligibility, postponements and the re-marking requests sent to them. Never enters or publishes grades. Vietnamese "cán bộ khảo thí".
+- **System administrator** — A person who manages the installation itself: accounts, role assignments, configuration, integrations and audit logs. Holds no access to grades or tuition through this role. Vietnamese "quản trị hệ thống". _Avoid_: "Administrator" alone, which in documents about an old system means that system's own administrator.
+- **Invigilation assignment** — The task of supervising one exam sitting, given to a person who already has a platform account. It is not a role.
+- **Student cohort class** — A group of students kept together for their whole programme under one Academic adviser. Vietnamese "lớp sinh viên". _Avoid_: "class" alone, which is easily confused with a class section, where one course is taught.
 
 ## Platform terms
 
@@ -42,7 +50,7 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **Replaceable service** — A supporting function, such as the cache or file storage, whose provider an installation can change by configuration. The default provider covers every feature.
 - **Adapter** — The part of the platform that connects one replaceable service or external provider to the interface the rest of the platform uses.
 - **External provider** — A third-party service a university already uses, such as Microsoft 365 or Google Workspace. The platform never needs one to operate.
-- **Integration** — An optional connection through which an installation carries out tasks at an external provider. Off until an administrator turns it on.
+- **Integration** — An optional connection through which an installation carries out tasks at an external provider. Off until a System administrator turns it on.
 - **Seed data** — The prepared data a public instance starts with: synthetic, or public data whose licence allows the use. Never personal data about real people.
 - **Written permission** — A document signed by someone with authority at a university that names the data, systems, purpose, duration and responsible party it allows.
 - **Old system** — A system a university used before the platform, such as Edusoft or Blackboard at HCMIU. The platform never needs one to operate.
