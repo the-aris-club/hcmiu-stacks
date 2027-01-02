@@ -16,7 +16,7 @@ This is an independent research and interoperability project. It is not affiliat
 
 ## Documentation
 
-- [Glossary](GLOSSARY.md) — domain and protocol vocabulary.
+- [Glossary map](GLOSSARY-MAP.md) — the [shared glossary](GLOSSARY.md) and one glossary per app and package.
 - [Architecture decisions](docs/adr/) — clean-room evidence, synthetic emulators, and package boundaries.
 - [Edusoft research](docs/research/edusoft.md) — observed protocol, page contracts, registration decision tree, quirks, and emulator behavior, with REA Evidence IDs.
 - [Blackboard research](docs/research/blackboard.md) — observed public behavior, authenticated student UI contracts (portal, courses, grades, assignments, global tools, DWR), REST/OAuth contract, inferred pieces, and emulator behavior, with REA Evidence IDs where captured.
@@ -178,7 +178,8 @@ Important boundaries:
 │   ├── adr/                                # architecture decisions
 │   ├── research/                           # protocol research with REA Evidence IDs
 │   └── agents/                             # repository agent conventions
-├── GLOSSARY.md
+├── GLOSSARY-MAP.md                         # lists the glossary of each app and package
+├── GLOSSARY.md                             # shared and platform terms
 ├── turbo.json
 └── tsconfig.base.json
 ```
