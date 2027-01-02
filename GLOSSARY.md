@@ -27,17 +27,21 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 
 ## Role terms
 
-- **Role** — A named set of responsibilities a person holds on the platform, always within a role scope. It is not a job title or an office; one person may hold several.
+- **Role** — A named set of responsibilities and permissions a person holds on the platform, always within a role scope. It is not a job title or an office; one person may hold several. Vietnamese "vai trò".
+- **Built-in role** — A role that ships with the platform and recommended permissions. A university may switch it on or off, adjust it or add roles of its own, within the safety rules. Vietnamese "vai trò có sẵn".
+- **Safety rule** — A limit on roles and permissions that no installation can switch off, such as nobody approving their own request. Vietnamese "luật an toàn".
 - **Role scope** — The part of the university a role applies to: the whole institution, one faculty, one class section or one student cohort class.
 - **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for class sections. Vietnamese "sinh viên".
-- **Instructor** — A person who teaches a class section: manages its content, assessments and roster, and enters and publishes its grades. Vietnamese "giảng viên". _Avoid_: "giáo viên", lecturer, teacher.
+- **Instructor** — A person who teaches a class section: manages its content, assessments and roster, and enters its grades. Publishes them too, unless the university has an office check and publish them. Vietnamese "giảng viên". _Avoid_: "giáo viên", lecturer, teacher.
 - **Teaching assistant** — A person an Instructor appoints to help in one class section: marks work, enters draft grades, and runs discussions and attendance, but never publishes grades. May be a Student, but not in a class section they are taking. Vietnamese "trợ giảng".
 - **Academic adviser** — A person assigned to one student cohort class: follows its members' results and approves their course registration, but never changes grades. Being an Instructor does not make someone an adviser. Vietnamese "cố vấn học tập".
 - **Faculty officer** — A person who handles one faculty's academic administration: receives grade appeals and exception requests and follows the faculty's class sections. Vietnamese "cán bộ khoa". _Avoid_: faculty secretary, dean (job titles).
 - **Academic Affairs officer** — A person who manages the institution's academic records: curricula, courses, terms, class sections, registration rounds, enrollments and official grades. Vietnamese "cán bộ đào tạo".
 - **Finance officer** — A person who manages tuition: fees, reductions, payments, balances and reconciliation. Vietnamese "cán bộ tài chính".
-- **Testing officer** — A person who organises final exams: schedule, rooms, invigilation, eligibility, postponements and the re-marking requests sent to them. Never enters or publishes grades. Vietnamese "cán bộ khảo thí".
-- **System administrator** — A person who manages the installation itself: accounts, role assignments, configuration, integrations and audit logs. Holds no access to grades or tuition through this role. Vietnamese "quản trị hệ thống". _Avoid_: "Administrator" alone, which in documents about an old system means that system's own administrator.
+- **Testing officer** — A person who organises final exams: schedule, rooms, invigilation, eligibility, postponements and the re-marking requests sent to them. Never enters grades, and publishes them only where the university has chosen this office to check them. Vietnamese "cán bộ khảo thí".
+- **System administrator** — A person who manages the installation itself: accounts, role assignments, plugins, integrations, appearance and updates. May read audit logs but never change them, and has no access to grades or tuition. The role cannot be switched off. Vietnamese "quản trị hệ thống". _Avoid_: "Administrator" alone, which in documents about an old system means that system's own administrator.
+- **Auditor** — A person who reads audit logs and changes nothing. Off by default. Vietnamese "kiểm toán viên".
+- **Student affairs officer** — A person who looks after student matters outside teaching and grades. Off by default. Vietnamese "cán bộ công tác sinh viên".
 - **Invigilation assignment** — The task of supervising one exam sitting, given to a person who already has a platform account. It is not a role.
 - **Student cohort class** — A group of students kept together for their whole programme under one Academic adviser. Vietnamese "lớp sinh viên". _Avoid_: "class" alone, which is easily confused with a class section, where one course is taught.
 
@@ -58,6 +62,8 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **Corequisite** — A course that must be taken at the same time as another. Vietnamese "học phần song hành".
 - **Equivalent course** — A course a curriculum accepts in place of another. Vietnamese "học phần tương đương".
 - **Academic rule set** — A dated version of the academic rules, such as the grading scale, pass mark, rounding, credit limits and warning criteria. It applies to a programme study, so Students in one class section may follow different ones. Vietnamese "bộ quy chế".
+- **Rule kind** — One type of academic rule the platform understands, such as rounding or retakes, filled in with parameters. Vietnamese "loại quy tắc".
+- **Preset** — A ready-made academic rule set offered when an installation is set up. It stays a draft until an Academic Affairs officer issues it. Vietnamese "bộ mẫu".
 - **Faculty** — An academic unit that runs programmes and courses; each installation chooses the name it shows, such as "School". Vietnamese "khoa".
 - **Department** — An optional unit within a faculty, used only for grouping. Vietnamese "bộ môn".
 - **Academic year** — A year of study that contains terms. Vietnamese "năm học".
@@ -107,6 +113,7 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 ## Tuition terms
 
 - **Tuition** — The area covering what Students owe and pay for their study. It is not a record. Vietnamese "học phí".
+- **Fee rule set** — A dated version of the rules for working out charges, kept apart from the academic rule set. It proposes charges; a Finance officer confirms them in batches. Vietnamese "bộ quy định học phí".
 - **Charge** — An amount a Student owes, normally arising from an enrollment. It is corrected by a further entry, never edited. Vietnamese "khoản phải thu".
 - **Reduction** — An entry that lowers what a Student owes, such as an exemption. Vietnamese "miễn giảm".
 - **Payment** — An entry recording money received from or for a Student. Vietnamese "khoản thanh toán".
@@ -116,12 +123,16 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 
 - **Hocxa** — The name of the platform, written "Học Xá" in Vietnamese text. Its sites are named by function, never with brands of their own, and an installation shows its university's identity first.
 - **Public instance** — The openly hosted copy of the platform that anyone can use with seed data. It represents a fictional university.
-- **Installation** — A copy of the platform that a university runs itself, holding that university's own data.
+- **Installation** — A copy of the platform that one university runs on its own machines, holding only that university's data.
+- **Configuration profile** — All the settings of an installation in a form that can be exported and imported, without personal data or secrets. Vietnamese "hồ sơ cấu hình".
 - **Bundled service** — A supporting service, such as the mail server or file storage, that ships with every installation and runs on the university's own machines.
 - **Replaceable service** — A supporting function, such as the cache or file storage, whose provider an installation can change by configuration. The default provider covers every feature.
 - **Adapter** — The part of the platform that connects one replaceable service or external provider to the interface the rest of the platform uses.
 - **External provider** — A third-party service a university already uses, such as Microsoft 365 or Google Workspace. The platform never needs one to operate.
 - **Integration** — An optional connection through which an installation carries out tasks at an external provider. Off until a System administrator turns it on.
+- **Extension point** — A named place where the platform lets a plugin add to or change its behaviour. Vietnamese "điểm mở rộng".
+- **Plugin** — A separate package, written by anyone, that works only through extension points. Its author owns it. _Avoid_: module, which is a part of the platform itself.
+- **Official plugin** — A plugin maintained by the project and its community and listed in the administration site. Any other plugin is installed by hand.
 - **Seed data** — The prepared data a public instance starts with: synthetic, or public data whose licence allows the use. Never personal data about real people.
 - **Written permission** — A document signed by someone with authority at a university that names the data, systems, purpose, duration and responsible party it allows.
 - **Old system** — A system a university used before the platform, such as Edusoft or Blackboard at HCMIU. The platform never needs one to operate.
@@ -130,7 +141,8 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **MVP** — The first complete release, also called v1: a fictional university can run one full term on it without any old system.
 - **Related system** — A system beside Edusoft and Blackboard that a university uses for campus work, such as request forms, surveys or fee payment at HCMIU.
 - **Platform account** — The one account a person uses to sign in to every site of the platform, whatever roles they hold.
-- **Service subscription** — A yearly fee an organisation pays for hosting, set-up, migration, support or training. It never buys the right to use the software, which is free for everyone.
+- **Licence** — A university's paid, yearly right to run the platform and receive updates, held as a licence key. After it expires, the installation becomes read-only once the current term ends. Vietnamese "giấy phép". _Avoid_: service subscription.
+- **Security update** — A release that only fixes vulnerabilities. It installs itself even when automatic updates are off. Vietnamese "bản vá bảo mật".
 
 ## Delivery terms
 
