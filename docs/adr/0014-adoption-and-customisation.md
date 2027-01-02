@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2027-01-02
 - Builds on: [ADR 0010](0010-self-contained-installations.md), [ADR 0012](0012-technology-stack-and-replaceable-services.md), [ADR 0013](0013-domain-model-and-record-ownership.md)
-- Changes: [ADR 0011](0011-agpl-licence-and-code-reuse.md), whose replacement is being decided in [Choose the commercial licence and revise the code reuse policy](https://github.com/the-aris-club/hocxa-lms/issues/45)
+- Changes: [ADR 0011](0011-agpl-licence-and-code-reuse.md), since replaced by [ADR 0015](0015-source-available-licence-and-code-reuse.md)
 
 ## Context
 
@@ -17,7 +17,7 @@ Universities differ in rules, offices and processes, and want to add features of
 - The platform is a commercial product with public source. A university needs a yearly licence to run it. Anyone may read the source and propose fixes; vulnerabilities are reported privately.
 - A licence key is a signed file checked without a network. After it expires, the installation runs to the end of the current term, then becomes read-only. Sign-in, viewing and full export always work.
 - A licensed university may change the core for its own use, without support and without redistributing it.
-- Security updates install themselves even when automatic updates are off. They carry no features, back up first, roll back on failure, and wait at most 72 hours for a running exam or registration round. A changed core or an offline machine gets a warning instead. Nothing about usage is sent to the project.
+- Security updates install themselves even when automatic updates are off. They carry no features, back up first, roll back on failure, and wait at most 72 hours for a running exam or registration round. A changed core or an offline machine gets a warning instead. What an installation may send to the project is set in [ADR 0016](0016-aggregated-telemetry-on-by-default.md).
 
 **Configuration**
 

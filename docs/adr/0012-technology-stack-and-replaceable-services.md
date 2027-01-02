@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2027-01-02
-- Builds on: [ADR 0009](0009-mvp-full-term-on-one-platform.md), [ADR 0010](0010-self-contained-installations.md), [ADR 0011](0011-agpl-licence-and-code-reuse.md)
+- Builds on: [ADR 0009](0009-mvp-full-term-on-one-platform.md), [ADR 0010](0010-self-contained-installations.md), [ADR 0015](0015-source-available-licence-and-code-reuse.md)
 
 ## Context
 
@@ -16,7 +16,7 @@ One part-time owner and several AI agents build the platform, and each universit
 - Data: PostgreSQL through Prisma ORM. The official image is used, and only the bundled extensions that are needed are switched on. Raw SQL stays inside a module's data layer.
 - Background jobs: pg-boss in the same database, so a job is saved in the same transaction as the data it belongs to.
 - Frontend: React single-page apps with Vite, TanStack Router and TanStack Query. No server rendering: almost every page is behind sign-in, and mobile apps will use the same API.
-- Interface: our own design system on Tailwind CSS, shadcn and Base UI. Open-source screens are ported one at a time. Messages are written in ICU format and compiled by Paraglide.
+- Interface: our own design system on Tailwind CSS, shadcn and Base UI. Screens from permissively licensed sources are ported one at a time. Messages are written in ICU format and compiled by Paraglide.
 - Tooling: Bun workspaces and Turborepo. `bun lint`, `bun fmt` and `bun check` read the oxlint, oxfmt and TypeScript configuration files. dependency-cruiser fails CI when a module imports another module's internals. Vitest and Playwright test new code; the two existing packages keep `bun test`.
 
 **Replaceable services**
@@ -48,4 +48,4 @@ Rejected:
 - Only SeaweedFS's S3 port may be reachable, and only through the reverse proxy; its internal ports have had unauthenticated access flaws.
 - Virus scanning is always on, so even the one-machine layout must have memory for it.
 - Changing the file storage adapter means copying the files. A service outside Vietnam still needs a transfer assessment.
-- Stalwart also has a paid edition; only its AGPL features are used.
+- Stalwart also has a paid edition; only its AGPL features are used. Its default image contains paid-edition files, so installations pull it from the publisher and the project never redistributes it.

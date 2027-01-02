@@ -141,13 +141,20 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **MVP** — The first complete release, also called v1: a fictional university can run one full term on it without any old system.
 - **Related system** — A system beside Edusoft and Blackboard that a university uses for campus work, such as request forms, surveys or fee payment at HCMIU.
 - **Platform account** — The one account a person uses to sign in to every site of the platform, whatever roles they hold.
-- **Licence** — A university's paid, yearly right to run the platform and receive updates, held as a licence key. After it expires, the installation becomes read-only once the current term ends. Vietnamese "giấy phép". _Avoid_: service subscription.
+- **Licence** — A university's paid, yearly right to run the platform in real operation and receive updates, granted by a written contract. After it expires, the installation becomes read-only once the current term ends. Vietnamese "giấy phép vận hành". _Avoid_: service subscription; "licence" for the public licence.
+- **Public licence** — The terms on which anyone may read, study, change and test the source free of charge. It never covers real operation. Vietnamese "giấy phép công khai". _Avoid_: open-source licence.
+- **Licence key** — A signed file that tells an installation which licence it runs under and until when. It is evidence of a licence, not the licence itself. Vietnamese "khóa giấy phép".
+- **Real operation** — Using an installation for actual teaching or administration, or holding data of real learners in it, at any size. Vietnamese "vận hành thật".
+- **Trial** — One free period of real operation per university, at most one term long. Vietnamese "dùng thử".
+- **Discontinuation** — The point at which the project counts as stopped: it is archived, or a reported serious vulnerability is still unfixed after 12 months and a final notice. Universities that have paid for at least one year then keep the right to run the platform permanently. Vietnamese "dự án dừng". _Avoid_: using it for a rights holder who has only stopped answering.
+- **Automatic renewal** — The free, repeating extension of a university's licence while nobody answers for the project. It ends when a person puts a new update on the default branch. Vietnamese "tự động gia hạn".
 - **Security update** — A release that only fixes vulnerabilities. It installs itself even when automatic updates are off. Vietnamese "bản vá bảo mật".
+- **Telemetry** — Usage figures and diagnostics, aggregated on the university's machines and tied to no person, that an installation sends to the project to improve the platform. On by default; the university can switch it off. Vietnamese "số liệu sử dụng và chẩn đoán".
 
 ## Delivery terms
 
 - **Copied code** — Code taken from another project into this repository, changed or not, with its source and licence recorded. A package dependency is not copied code.
 - **Reference-only source** — A project that may be studied but never copied from.
-- **Sign-off** — A person's statement that they have the right to contribute a change and answer for it, whoever or whatever wrote it.
+- **Contributor agreement** — The terms a person accepts once before their first contribution. They keep their copyright and let the project use, relicense, sell and transfer the work. Vietnamese "thỏa thuận đóng góp". _Avoid_: sign-off, Developer Certificate of Origin.
 - **Low-trust PR** — A pull request that only the owner merges, because it touches sign-in, authorisation, grades, tuition, registration, personal data, migration, module boundaries, CI, branch protection or the delivery workflow, or contains copied code. A doubtful case is low trust.
 - **High-trust PR** — Any other pull request. It merges without the owner once an independent review and CI pass. The name describes the change, not its author.
