@@ -50,7 +50,7 @@ Rejected: a contributor copyright assignment (a heavier demand than the project 
 
 - Universities' rights if the project stops or goes silent do not depend on anyone being available to issue a key. The software therefore needs a self-renewal that works without one; its design belongs to [Decide the system architecture and module boundaries](https://github.com/the-aris-club/hocxa-lms/issues/23).
 - One neglected vulnerability can end licence income for good, so open serious reports must be tracked against the 12-month limit.
-- Unlicensed operation may go unnoticed, because installations report nothing.
+- Unlicensed operation may go unnoticed, because telemetry is never used to check licences.
 - An offline installer that contains Stalwart or ClamAV would make the project their distributor, with duties to supply source. Stalwart's default image also contains files that may not be redistributed.
 - Most ready-made LMS screens can no longer be copied; Paragon, Instructure UI, the Moodle App, Sakai, OpenOlat and Artemis remain usable.
 - The legal texts are drafts until a Vietnamese lawyer approves them. That must happen before the first paid contract, not before code is written.

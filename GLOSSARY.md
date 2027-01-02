@@ -149,6 +149,7 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 - **Discontinuation** — The point at which the project counts as stopped: it is archived, or a reported serious vulnerability is still unfixed after 12 months and a final notice. Universities that have paid for at least one year then keep the right to run the platform permanently. Vietnamese "dự án dừng". _Avoid_: using it for a rights holder who has only stopped answering.
 - **Automatic renewal** — The free, repeating extension of a university's licence while nobody answers for the project. It ends when a person puts a new update on the default branch. Vietnamese "tự động gia hạn".
 - **Security update** — A release that only fixes vulnerabilities. It installs itself even when automatic updates are off. Vietnamese "bản vá bảo mật".
+- **Telemetry** — Usage figures and diagnostics, aggregated on the university's machines and tied to no person, that an installation sends to the project to improve the platform. On by default; the university can switch it off. Vietnamese "số liệu sử dụng và chẩn đoán".
 
 ## Delivery terms
 
