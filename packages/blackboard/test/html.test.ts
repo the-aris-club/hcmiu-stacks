@@ -70,4 +70,17 @@ describe('html parser', () => {
     const inner = findAllByClass(doc, 'receipt')[0]!;
     expect(hasAncestorTag(inner, 'noscript')).toBe(true);
   });
+
+  test('keeps tag boundaries when malformed attribute values contain stray quotes', () => {
+    const doc = parseHtml(
+      '<div class="portlet" data-label=Student\'s id="module:_1_1"><span>first</span></div>' +
+        '<div id="module:_2_1"><span>second</span></div>',
+    );
+    expect(findAllByTag(doc, 'span').map(elementText)).toEqual(['first', 'second']);
+    expect(
+      findAllByTag(doc, 'div')
+        .map((element) => element.attrs.id)
+        .filter(Boolean),
+    ).toEqual(['module:_1_1', 'module:_2_1']);
+  });
 });

@@ -3,7 +3,7 @@
 Clean-room TypeScript monorepo containing protocol clients, HTML parsers, domain logic, and offline synthetic emulators for two HCMIU web stacks:
 
 - **Edusoft** — `https://edusoftweb.hcmiu.edu.vn/default.aspx` (ASP.NET WebForms + AjaxPro academic portal)
-- **Blackboard Learn** — `https://blackboard.hcmiu.edu.vn/` (HCMIU landing/login, public catalog, Learn REST API)
+- **Blackboard Learn** — `https://blackboard.hcmiu.edu.vn/` (HCMIU landing/login, public catalog, authenticated student web UI, Learn REST API)
 
 This is an independent research and interoperability project. It is not affiliated with or endorsed by HCMIU, Edusoft, or Anthology/Blackboard. All runtime tests run against local synthetic emulators; no live HCMIU requests, real credentials, or real student data are used in tests or fixtures.
 
@@ -12,14 +12,14 @@ This is an independent research and interoperability project. It is not affiliat
 | Package | What it does |
 | --- | --- |
 | [`@hcmiu/edusoft`](packages/edusoft) | Cookie-jar HTTP session, tolerant HTML parser with hidden-link filtering, WebForms/AjaxPro protocol helpers, page parsers (including home/news/about, notifications, and profile password mode), registration configuration/catalog/39-field decision engine, orchestration client, and an ASP.NET WebForms/AjaxPro-compatible synthetic emulator. |
-| [`@hcmiu/blackboard`](packages/blackboard) | Public landing/login/guest/catalog client with nonce handling and session-cookie transport, OAuth2 client-credentials REST client with paging and typed wrappers, RestException parsing, and a synthetic Blackboard Learn emulator exposing the observed public flow and `/learn/api/public/v1|v3` endpoints. |
+| [`@hcmiu/blackboard`](packages/blackboard) | Public landing/login/guest/catalog client with nonce handling and session-cookie transport, read-only authenticated student web client and parsers (portal, courses, grades, assignments, global tools, DWR), OAuth2 client-credentials REST client with paging and typed wrappers, RestException parsing, and a synthetic Blackboard Learn emulator exposing the observed public, student-UI, and `/learn/api/public/v1|v3` endpoints. |
 
 ## Documentation
 
 - [Glossary](GLOSSARY.md) — domain and protocol vocabulary.
 - [Architecture decisions](docs/adr/) — clean-room evidence, synthetic emulators, and package boundaries.
 - [Edusoft research](docs/research/edusoft.md) — observed protocol, page contracts, registration decision tree, quirks, and emulator behavior, with REA Evidence IDs.
-- [Blackboard research](docs/research/blackboard.md) — observed public behavior, REST/OAuth contract, inferred pieces, and emulator behavior, with REA Evidence IDs where captured.
+- [Blackboard research](docs/research/blackboard.md) — observed public behavior, authenticated student UI contracts (portal, courses, grades, assignments, global tools, DWR), REST/OAuth contract, inferred pieces, and emulator behavior, with REA Evidence IDs where captured.
 
 ## Quick start
 
@@ -100,6 +100,26 @@ try {
 }
 ```
 
+Authenticated student web usage:
+
+```ts
+import { BlackboardEmulator, BlackboardStudentClient } from '@hcmiu/blackboard';
+
+const emulator = new BlackboardEmulator();
+const server = emulator.start({ port: 0 });
+const student = new BlackboardStudentClient({ baseUrl: server.url });
+
+try {
+  await student.login('student.demo', 'demo-pass-1234');
+  const portal = await student.fetchPortal('_1_1');
+  const courses = await student.fetchCourseList();
+  const grades = await student.fetchMyGrades(courses.courses[0]!.id);
+  console.log(portal.portal.tabs.map((tab) => tab.label), grades.grades.rows.length);
+} finally {
+  server.close();
+}
+```
+
 ## Evidence status and limitations
 
 Every behavior is labeled by evidence strength in the research docs and code comments:
@@ -112,7 +132,7 @@ Every behavior is labeled by evidence strength in the research docs and code com
 Important boundaries:
 
 - **Edusoft:** core page structures, login/logout, menu, registration configuration, catalog payload, selection callback logic, all observed academic pages, home/news/about pages, notifications shell, profile password-change mode, and teaching-evaluation error surface were observed. The emulator preserves observed quirks and malformed-markup tolerance using synthetic student/course/news/notification data. Live pages with no rows/operations for the captured student (invoice rows, notification item rows, live password change) remain explicitly synthetic/inferred.
-- **Blackboard:** the landing page, login form/nonce, failed-login page, guest-login behavior, unauthenticated catalog redirect, OAuth token errors, unauthenticated REST 401 response, and the Learn REST API contract were observed, including fresh public recaptures. **Authenticated Blackboard UI, logout, and authenticated API calls with real credentials were not captured live**: no valid Blackboard-specific credentials were available, and the single live login attempt with the stored Edusoft student credential failed and was not retried. Those behaviors are inferred/emulated and explicitly marked as such. No brute-force or repeated login attempts were made.
+- **Blackboard:** the landing page, login form/nonce, failed-login page, guest-login behavior, unauthenticated catalog redirect, OAuth token errors, unauthenticated REST 401 response, and the Learn REST API contract were observed, including fresh public recaptures. A read-only authenticated student web session later captured the portal login redirect, path-scoped portal cookie, tabs/modules, lazy course-list refresh, course home/menu/content, announcements, staff contacts, discussions, assignment view/history, My Grades, course tools, group pages, global tools, notification settings, catalog search, and DWR plaincall contracts. Authenticated UI details with sparse live content and many page bodies are synthetic reconstructions in the emulator. **Logout server details and authenticated REST calls with real API credentials remain inferred/unavailable**; no write/submit/upload/email actions were performed. The earlier single failed login attempt was not retried, varied, or brute-forced.
 
 ## Data hygiene and target-content safety
 
@@ -139,11 +159,12 @@ Important boundaries:
 │   └── blackboard/
 │       ├── src/
 │       │   ├── html.ts, http.ts            # tolerant HTML parser, cookie jar/session
-│       │   ├── pages/                      # login and catalog/guest page parsers
+│       │   ├── pages/                      # login/catalog + authenticated portal/course/tools/DWR parsers
 │       │   ├── public-client.ts            # landing, login, catalog, guest, auth fetch, logout
+│       │   ├── student-client.ts           # read-only authenticated student web client
 │       │   ├── rest.ts, types.ts           # OAuth/REST client, paging, typed wrappers, RestException
 │       │   ├── errors.ts
-│       │   └── emulator/                   # synthetic Learn public + REST emulator
+│       │   └── emulator/                   # synthetic Learn public + student UI + REST emulator
 │       └── test/                           # Bun tests + synthetic HTML/JSON fixtures
 ├── docs/
 │   ├── adr/                                # architecture decisions
@@ -166,8 +187,10 @@ Important boundaries:
 ### Blackboard
 
 - **Public client:** GET landing/login with fresh nonce, single POST login attempt (no retries), `#loginErrorMessage` parsing, catalog redirect detection with guest outcome, authenticated fetch guard against login pages, and inferred logout route.
+- **Authenticated student web client:** read-only portal tabs/modules and lazy course-list refresh, course launcher/home/menu/content, announcements with context-dependent filters, staff contacts, discussions, assignment view/history, My Grades, live course tools/toggle fields, group pages, global tools/notification hub/general/per-course/bulk matrices and error receipts, catalog search (POST `NewSearch` and GET `SavedSearch`), and DWR plaincalls using the portal path-scoped `JSESSIONID`. Forms are parsed as descriptors only; write POSTs are never issued.
+- **Authenticated parsers and DWR:** tolerant parsers for portal XML/CDATA fragments, visible-heading extraction, course/content/assignment/grade markup, live catalog form/table markup, notification matrices/errors, generic tool tables/forms, and DWR request/response data (including observed `getViewInfo` and argument-count exceptions) without evaluating JavaScript.
 - **REST client:** OAuth client-credentials token request with Basic auth and `grant_type=client_credentials` query parameter, cached token with expiry skew and single-flight refresh, one refresh-and-retry on 401, offset/limit paging with `nextPage` traversal, typed course/user/term/membership/gradebook wrappers, and `RestException` → `BlackboardApiError` conversion.
-- **Emulator:** reproduces observed public pages, fresh nonces, session cookies (`s_session_id`, `JSESSIONID`), guest maintenance behavior, observed token/401 error bodies, bearer-protected v1/v3 endpoints, and synthetic paginated typed data.
+- **Emulator:** reproduces observed public pages, fresh nonces, session cookies (`s_session_id`, root and portal-scoped `JSESSIONID`), portal login redirect, synthetic live-like authenticated student pages/refresh XML/catalog form/table/notification matrices/DWR callbacks and exceptions, guest maintenance behavior, observed token/401 error bodies, bearer-protected v1/v3 endpoints, and synthetic paginated typed data. Write endpoints on student pages return read-only HTTP 405 errors.
 
 ## Verification
 

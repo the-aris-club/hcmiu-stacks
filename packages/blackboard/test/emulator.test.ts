@@ -144,19 +144,40 @@ describe('BlackboardEmulator public pages', () => {
     expect(emulator.store.authenticatedSessionCount()).toBe(authenticatedBefore);
   });
 
-  test('successful login redirects to the catalog and authenticates the session', async () => {
+  test('successful login redirects to the portal and authenticates the session', async () => {
     const session = await startSession();
     const response = await postLogin({ cookies: session.cookies, nonce: session.nonce });
 
     expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toBe('/webapps/blackboard/execute/viewCatalog?type=Course');
+    expect(response.headers.get('location')).toBe(
+      '/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1',
+    );
+    expect(
+      getSetCookies(response.headers).some(
+        (cookie) =>
+          cookie.startsWith('JSESSIONID=') &&
+          cookie.includes('Path=/webapps/portal') &&
+          cookie.includes('HttpOnly'),
+      ),
+    ).toBe(true);
+
+    const portal = await fetch(
+      running.url + '/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1',
+      { headers: { cookie: session.cookies } },
+    );
+    expect(portal.status).toBe(200);
+    const portalHtml = await portal.text();
+    expect(portalHtml).toContain('id="appTabList"');
+    expect(portalHtml).toContain('module:_1_1');
 
     const catalog = await fetch(running.url + '/webapps/blackboard/execute/viewCatalog?type=Course', {
       headers: { cookie: session.cookies },
     });
     expect(catalog.status).toBe(200);
     const html = await catalog.text();
-    expect(html).toContain('id="catalogTable"');
+    expect(html).toContain('id="listContainer_datatable"');
+    expect(html).toContain('name="myForm"');
+    expect(html).toContain('value="SavedSearch"');
     expect(html).toContain('DEMO101');
     expect(html).not.toContain('ORG-DEMO');
   });
@@ -179,7 +200,9 @@ describe('BlackboardEmulator public pages', () => {
       newLoc: '//evil.example/redirect',
     });
     expect(rejectedResponse.status).toBe(302);
-    expect(rejectedResponse.headers.get('location')).toBe('/webapps/blackboard/execute/viewCatalog?type=Course');
+    expect(rejectedResponse.headers.get('location')).toBe(
+      '/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1',
+    );
   });
 
   test('POST /webapps/login/ without a valid nonce fails and does not authenticate', async () => {

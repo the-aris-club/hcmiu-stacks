@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFixture } from './helpers';
+import { parseHtml } from '../src/html';
 import { parseCatalogPage, parseGuestLoginPage } from '../src/pages/catalog';
+import { findPageHeading } from '../src/pages/controls';
 import {
   BLACKBOARD_INVALID_LOGIN_MESSAGE,
   BLACKBOARD_NONCE_FIELD,
@@ -121,20 +123,63 @@ describe('buildLoginFormBody', () => {
 });
 
 describe('catalog and guest page parsers', () => {
-  test('parses a synthetic authenticated catalog page', () => {
+  test('parses the live-like authenticated catalog form and table markup', () => {
     const catalog = parseCatalogPage(catalogHtml);
-    expect(catalog.title).toBe('Blackboard Learn');
-    expect(catalog.heading).toBe('Course Catalogue');
+    expect(catalog.title).toBe('Browse Course Catalog – Blackboard Learn');
+    expect(catalog.heading).toBe('Browse Course Catalog');
     expect(catalog.requiresLogin).toBe(false);
+    expect(catalog.catalogType).toBe('Course');
+    expect(catalog.searchForm).toMatchObject({
+      id: 'searchForm',
+      name: 'myForm',
+      method: 'GET',
+      action: '/webapps/blackboard/execute/viewCatalog',
+    });
+    expect(catalog.searchForm?.hidden.type).toBe('Course');
+    expect(catalog.searchForm?.hidden.command).toBe('SavedSearch');
+    expect(catalog.searchForm?.selects.map((select) => select.name)).toEqual([
+      'searchField',
+      'searchOperator',
+      'dateSearchOperator',
+    ]);
     expect(catalog.courses.length).toBe(2);
-    expect(catalog.courses[0]).toMatchObject({
+    expect(catalog.courses[0]).toEqual({
       courseId: 'DEMO101',
       title: 'DEMO101 Demo Course: Foundations of Testing',
       description: 'Synthetic course used by the Blackboard emulator.',
       instructors: 'Demo Instructor',
-      href: '/webapps/blackboard/execute/viewCatalog?type=Course&courseId=DEMO101',
+      href: null,
+      row: {
+        'course id': 'DEMO101',
+        'course name': 'DEMO101 Demo Course: Foundations of Testing',
+        instructor: 'Demo Instructor',
+        description: 'Synthetic course used by the Blackboard emulator.',
+      },
     });
     expect(catalog.courses[1]?.courseId).toBe('DEMO102');
+    expect(catalog.sortLinks.map((link) => link.text)).toEqual(['Course ID', 'Course Name']);
+    expect(catalog.paginationLinks.map((link) => link.text)).toEqual(['Next', 'Show All', 'Go']);
+  });
+
+  test('findPageHeading ignores hidden accessibility headings and visible non-h1 brand headings', () => {
+    expect(
+      findPageHeading(
+        parseHtml(
+          '<h1 class="hideoff hideFromQuickLinks">Open Quick Links</h1>' +
+            '<h2 class="hideFromQuickLinks">Page Landmarks</h2>' +
+            '<h3>BLACKBOARD</h3>' +
+            '<div class="moduleTitle"><h2>Tools</h2></div>',
+        ),
+      ),
+    ).toBeNull();
+    expect(
+      findPageHeading(
+        parseHtml(
+          '<h3>BLACKBOARD</h3>' +
+            '<h1 id="pageTitleHeader"><span id="pageTitleText">Browse Course Catalog</span></h1>',
+        ),
+      ),
+    ).toBe('Browse Course Catalog');
   });
 
   test('recognizes a login page returned in place of the catalog', () => {

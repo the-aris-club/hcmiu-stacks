@@ -86,16 +86,19 @@ describe('BlackboardClient public session flow', () => {
     expect(emulator.store.authenticatedSessionCount()).toBe(authenticatedBefore);
   });
 
-  test('successful login follows the 302 redirect to the catalog and fetches authenticated pages', async () => {
+  test('successful login follows the 302 redirect to the portal and fetches authenticated pages', async () => {
     const client = newClient();
     const result = await client.login('student.demo', 'demo-pass-1234');
 
     expect(result.authenticated).toBe(true);
-    expect(result.location).toBe(running.url + '/webapps/blackboard/execute/viewCatalog?type=Course');
+    expect(result.location).toBe(
+      running.url + '/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1',
+    );
     expect(result.url).toBe(result.location);
     expect(result.status).toBe(200);
     expect(result.loginPage.hasLoginForm).toBe(false);
-    expect(result.html).toContain('catalogTable');
+    expect(result.html).toContain('id="appTabList"');
+    expect(result.html).toContain('module:_1_1');
 
     const catalog = await client.fetchCatalog();
     expect(catalog.authenticated).toBe(true);
@@ -109,7 +112,7 @@ describe('BlackboardClient public session flow', () => {
 
     const page = await client.fetchAuthenticated('/webapps/blackboard/execute/viewCatalog?type=Course');
     expect(page.status).toBe(200);
-    expect(page.html).toContain('catalogTable');
+    expect(page.html).toContain('listContainer_datatable');
   });
 
   test('login honors the newLocation option via the new_loc hidden field', async () => {
@@ -168,7 +171,7 @@ describe('BlackboardClient public session flow', () => {
 
     const page = await client.fetchAuthenticated('/webapps/blackboard/execute/viewCatalog?type=Course');
     expect(page.status).toBe(200);
-    expect(page.html).toContain('catalogTable');
+    expect(page.html).toContain('listContainer_datatable');
 
     const logout = await client.logout();
     expect(logout.location).toBe(running.url + '/');

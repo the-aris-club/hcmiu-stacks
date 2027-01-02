@@ -1,11 +1,11 @@
 # ADR 0004: Separate Blackboard public web, REST, and emulator boundaries
 
-- Status: Accepted
+- Status: Accepted; authenticated student web layer added by [ADR 0005](0005-blackboard-authenticated-student-layer.md)
 - Date: 2026-12-29
 
 ## Context
 
-HCMIU Blackboard exposes at least three distinct surfaces: a custom public landing/login front end, the standard Learn web session flow, and a versioned REST API. No valid Blackboard-specific UI or REST credentials were available; one live web-login attempt with the stored Edusoft student credential failed and was not retried. Observed public behavior and observed unauthenticated API errors therefore must not be conflated with inferred authenticated behavior.
+HCMIU Blackboard exposes at least three distinct surfaces: a custom public landing/login front end, the standard Learn web session flow, and a versioned REST API. At the time of this decision, no valid Blackboard-specific UI or REST credentials were available; one live web-login attempt with the stored Edusoft student credential failed and was not retried. Observed public behavior and observed unauthenticated API errors therefore must not be conflated with inferred authenticated behavior. A later authenticated student web session is covered by ADR 0005; authenticated REST with real API credentials remains unobserved.
 
 ## Decision
 
@@ -16,7 +16,7 @@ Split `@hcmiu/blackboard` into explicit layers:
    - Performs a single login POST per call, follows a success redirect, and never retries invalid credentials.
    - Detects unauthenticated catalog redirects to guest login and reports `granted: false` with maintenance notice when applicable.
    - `fetchAuthenticated` rejects login redirects or pages containing the login form rather than treating them as authenticated content.
-   - Logout `/webapps/login/?action=logout` and authenticated catalog markup are explicitly marked inferred/emulated.
+   - Logout `/webapps/login/?action=logout` remains inferred/emulated; authenticated catalog/course behavior is covered by ADR 0005.
 2. **REST client** (`rest.ts`, `types.ts`):
    - Implements OAuth2 client-credentials token retrieval against `POST /learn/api/public/v1/oauth2/token` with Basic auth, form-urlencoded content type, and `grant_type=client_credentials` as a query parameter.
    - Caches bearer tokens with expiry skew, single-flight concurrent token requests, single forced refresh plus one retry on 401, and `invalidateToken()`/`refreshAccessToken()`.

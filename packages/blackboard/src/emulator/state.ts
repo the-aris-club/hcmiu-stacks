@@ -43,6 +43,83 @@ export interface SyntheticAccessToken {
   subject: string;
 }
 
+export type SyntheticContentKind = 'folder' | 'assignment' | 'file' | 'link' | 'item';
+
+export interface SyntheticContentItem {
+  id: string;
+  courseId: string;
+  parentId: string | null;
+  title: string;
+  kind: SyntheticContentKind;
+  description: string;
+  iconAlt: string;
+  href?: string;
+  fileName?: string;
+  /** Optional assignment content id for a file/link attachment. */
+  attachmentOfContentId?: string;
+}
+
+export interface SyntheticAnnouncement {
+  id: string;
+  /** null means an institution-wide announcement. */
+  courseId: string | null;
+  title: string;
+  body: string;
+  metadata: string;
+  attachments: Array<{ id: string; fileName: string }>;
+}
+
+export interface SyntheticStaffContact {
+  id: string;
+  courseId: string;
+  name: string;
+  role: string;
+  email: string;
+  officeLocation: string;
+  officeHours: string;
+  phone: string;
+}
+
+export interface SyntheticDiscussionForum {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string;
+}
+
+export interface SyntheticAssignmentAttempt {
+  attemptId: string;
+  userId: string;
+  submittedAt: string;
+  status: string;
+  grade: string | null;
+  pointsPossible: string;
+  text: string;
+  fileName: string | null;
+  fileId: string | null;
+  feedback: string | null;
+}
+
+export interface SyntheticAssignment {
+  /** Matches the content item id (also used as content_id in uploadAssignment links). */
+  contentId: string;
+  courseId: string;
+  groupId: string | null;
+  title: string;
+  instructions: string;
+  attemptsAllowed: number;
+  dueDate: string | null;
+  attempts: SyntheticAssignmentAttempt[];
+}
+
+export interface SyntheticGroup {
+  id: string;
+  courseId: string;
+  name: string;
+  description: string;
+  members: string[];
+}
+
 export interface BlackboardEmulatorStoreOptions {
   apiKey?: string;
   apiSecret?: string;
@@ -76,6 +153,13 @@ export class BlackboardEmulatorStore {
   readonly columns: GradeColumn[];
   readonly attempts: Attempt[];
   readonly grades: Grade[];
+
+  readonly studentContent: SyntheticContentItem[];
+  readonly studentAnnouncements: SyntheticAnnouncement[];
+  readonly studentContacts: SyntheticStaffContact[];
+  readonly studentDiscussions: SyntheticDiscussionForum[];
+  readonly studentAssignments: SyntheticAssignment[];
+  readonly studentGroups: SyntheticGroup[];
 
   tokenIssuanceCount = 0;
 
@@ -444,6 +528,170 @@ export class BlackboardEmulatorStore {
       { userId: 'user-1001', columnId: 'column-demo-004', status: 'Graded', text: '9', score: 9, exempt: false },
       { userId: 'user-1005', columnId: 'column-demo-005', status: 'Graded', text: '75', score: 75, exempt: false },
     ];
+
+    this.studentContent = [
+      {
+        id: '_101_1',
+        courseId: 'course-demo-001',
+        parentId: null,
+        title: 'Week 1 Folder',
+        kind: 'folder',
+        description: 'Synthetic folder containing Week 1 materials.',
+        iconAlt: 'Folder',
+      },
+      {
+        id: '_102_1',
+        courseId: 'course-demo-001',
+        parentId: '_101_1',
+        title: 'DEMO101 Demo Assignment 1',
+        kind: 'assignment',
+        description: 'Submit a short synthetic response to demonstrate the assignment flow.',
+        iconAlt: 'Assignment',
+      },
+      {
+        id: '_103_1',
+        courseId: 'course-demo-001',
+        parentId: null,
+        title: 'Synthetic Syllabus Link',
+        kind: 'link',
+        description: 'Example external link used by the synthetic emulator.',
+        iconAlt: 'Item',
+        href: 'https://example.invalid/syllabus',
+      },
+      {
+        id: '_104_1',
+        courseId: 'course-demo-001',
+        parentId: null,
+        title: 'Synthetic Reading File',
+        kind: 'file',
+        description: 'Synthetic reading attachment.',
+        iconAlt: 'File',
+        fileName: 'synthetic-reading.txt',
+      },
+      {
+        id: '_201_1',
+        courseId: 'course-demo-002',
+        parentId: null,
+        title: 'DEMO102 Data Structures Assignment',
+        kind: 'assignment',
+        description: 'Synthetic assignment with no submitted attempt yet.',
+        iconAlt: 'Assignment',
+      },
+      {
+        id: '_301_1',
+        courseId: 'course-demo-003',
+        parentId: null,
+        title: 'DEMO201 Web Systems Assignment',
+        kind: 'assignment',
+        description: 'Synthetic assignment for the group demo course.',
+        iconAlt: 'Assignment',
+      },
+    ];
+
+    this.studentAnnouncements = [
+      {
+        id: '_ann_1',
+        courseId: 'course-demo-001',
+        title: 'Synthetic Welcome Announcement',
+        body: 'Welcome to the synthetic DEMO101 course.',
+        metadata: 'Posted by Demo Instructor on 2026-09-01',
+        attachments: [{ id: 'annfile-demo-1', fileName: 'welcome.txt' }],
+      },
+      {
+        id: '_ann_2',
+        courseId: 'course-demo-001',
+        title: 'Synthetic Lab Reminder',
+        body: 'Remember to review the synthetic lab notes before class.',
+        metadata: 'Posted by Demo Instructor on 2026-09-08',
+        attachments: [],
+      },
+      {
+        id: '_ann_global_1',
+        courseId: null,
+        title: 'Synthetic Institution Notice',
+        body: 'This is a synthetic institution-wide announcement.',
+        metadata: 'Posted by Demo Administration on 2026-09-01',
+        attachments: [],
+      },
+    ];
+
+    this.studentContacts = [
+      {
+        id: '_contact_1',
+        courseId: 'course-demo-001',
+        name: 'Demo Instructor',
+        role: 'Instructor',
+        email: 'instructor.demo@example.invalid',
+        officeLocation: 'Room DEMO-101',
+        officeHours: 'Monday 10:00-12:00',
+        phone: '+84 000 000 0000',
+      },
+    ];
+
+    this.studentDiscussions = [
+      {
+        id: 'forum-demo-001',
+        courseId: 'course-demo-002',
+        title: 'Synthetic Q&A Forum',
+        description: 'A synthetic discussion forum used to exercise the parser.',
+      },
+    ];
+
+    this.studentAssignments = [
+      {
+        contentId: '_102_1',
+        courseId: 'course-demo-001',
+        groupId: null,
+        title: 'DEMO101 Demo Assignment 1',
+        instructions: 'Write a short synthetic essay about software testing.',
+        attemptsAllowed: 3,
+        dueDate: '2026-10-15T23:59:00.000Z',
+        attempts: [
+          {
+            attemptId: 'attempt-demo-101',
+            userId: 'user-1001',
+            submittedAt: '2026-10-10T10:00:00.000Z',
+            status: 'Graded',
+            grade: '90',
+            pointsPossible: '100',
+            text: 'Synthetic submission text for Demo Assignment 1.',
+            fileName: 'demo-submission.txt',
+            fileId: 'file-demo-101',
+            feedback: 'Synthetic inline feedback for Demo Assignment 1.',
+          },
+        ],
+      },
+      {
+        contentId: '_201_1',
+        courseId: 'course-demo-002',
+        groupId: null,
+        title: 'DEMO102 Data Structures Assignment',
+        instructions: 'Submit a synthetic data-structure exercise.',
+        attemptsAllowed: 1,
+        dueDate: '2026-11-20T23:59:00.000Z',
+        attempts: [],
+      },
+      {
+        contentId: '_301_1',
+        courseId: 'course-demo-003',
+        groupId: 'group-demo-001',
+        title: 'DEMO201 Web Systems Assignment',
+        instructions: 'Submit the synthetic group assignment.',
+        attemptsAllowed: 1,
+        dueDate: '2026-12-01T23:59:00.000Z',
+        attempts: [],
+      },
+    ];
+
+    this.studentGroups = [
+      {
+        id: 'group-demo-001',
+        courseId: 'course-demo-003',
+        name: 'Synthetic Study Group',
+        description: 'A synthetic student group for the Web Systems course.',
+        members: ['Demo Student', 'Alex Demo'],
+      },
+    ];
   }
 
   // --- Helpers -----------------------------------------------------------
@@ -668,6 +916,71 @@ export class BlackboardEmulatorStore {
       (candidate) => candidate.courseId === courseId && candidate.userId === resolvedUserId,
     );
     return membership ? cloneData(membership) : undefined;
+  }
+
+  /** Courses in which the user has a non-organization membership, in display order. */
+  studentCoursesForUser(userId: string): Course[] {
+    const ordered = this.memberships
+      .filter((membership) => membership.userId === userId)
+      .slice()
+      .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+    const courses: Course[] = [];
+    for (const membership of ordered) {
+      const course = this.courses.find(
+        (candidate) => candidate.id === membership.courseId && !candidate.organization,
+      );
+      if (course) courses.push(cloneData(course));
+    }
+    return courses;
+  }
+
+  studentContentForCourse(courseId: string, parentId: string | null = null): SyntheticContentItem[] {
+    return this.studentContent
+      .filter((item) => item.courseId === courseId && item.parentId === parentId)
+      .map((item) => cloneData(item));
+  }
+
+  studentAnnouncementsForCourse(courseId: string | null): SyntheticAnnouncement[] {
+    return this.studentAnnouncements
+      .filter((announcement) => announcement.courseId === courseId)
+      .map((announcement) => cloneData(announcement));
+  }
+
+  studentContactsForCourse(courseId: string): SyntheticStaffContact[] {
+    return this.studentContacts
+      .filter((contact) => contact.courseId === courseId)
+      .map((contact) => cloneData(contact));
+  }
+
+  studentDiscussionsForCourse(courseId: string): SyntheticDiscussionForum[] {
+    return this.studentDiscussions
+      .filter((forum) => forum.courseId === courseId)
+      .map((forum) => cloneData(forum));
+  }
+
+  findStudentAssignment(courseId: string, identifier: string): SyntheticAssignment | undefined {
+    const decoded = safeDecode(identifier);
+    const assignment = this.studentAssignments.find(
+      (candidate) =>
+        candidate.courseId === courseId &&
+        (candidate.contentId === decoded ||
+          candidate.attempts.some((attempt) => attempt.attemptId === decoded)),
+    );
+    return assignment ? cloneData(assignment) : undefined;
+  }
+
+  studentGroupsForCourse(courseId: string): SyntheticGroup[] {
+    return this.studentGroups
+      .filter((group) => group.courseId === courseId)
+      .map((group) => cloneData(group));
+  }
+
+  findStudentGroup(courseId: string, groupId: string): SyntheticGroup | undefined {
+    const decoded = safeDecode(groupId);
+    const group = this.studentGroups.find(
+      (candidate) => candidate.courseId === courseId && candidate.id === decoded,
+    );
+    return group ? cloneData(group) : undefined;
   }
 
   /** Returns the synthetic user for a membership (used for expand=user). */

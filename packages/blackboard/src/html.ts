@@ -100,17 +100,31 @@ export function decodeHtmlEntities(input: string): string {
   });
 }
 
+function isAfterEquals(html: string, index: number): boolean {
+  let cursor = index - 1;
+  while (cursor >= 0 && /\s/.test(html[cursor] ?? '')) cursor -= 1;
+  return cursor >= 0 && html[cursor] === '=';
+}
+
 function findTagEnd(html: string, start: number): number {
   let quote: string | null = null;
   for (let i = start; i < html.length; i += 1) {
     const ch = html[i];
     if (quote) {
       if (ch === quote) quote = null;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === '>') {
-      return i;
+      continue;
     }
+    if (ch === '"' || ch === "'") {
+      // Only quotes that start an attribute value should open a quoted
+      // section. Live Learn markup occasionally contains malformed attributes
+      // such as style="a: b" aria-expanded="true", where blindly toggling on
+      // every quote would swallow the tag boundary and subsequent modules.
+      if (isAfterEquals(html, i)) {
+        quote = ch;
+        continue;
+      }
+    }
+    if (ch === '>') return i;
   }
   return html.length - 1;
 }

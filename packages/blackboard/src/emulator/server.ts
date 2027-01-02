@@ -18,7 +18,43 @@ import {
   type BlackboardEmulatorStoreOptions,
   type SyntheticSession,
 } from './state';
-import { renderCatalogPage, renderCourseRows, renderLoginPage } from './templates';
+import { renderCatalogPage, renderCourseRows, renderLoginPage, escapeHtml } from './templates';
+import {
+  GLOBAL_TOOL_LINKS,
+  NOTIFICATION_MATRIX_ROWS,
+  renderAddressBookPage,
+  renderAnnouncementsPage,
+  renderAssignmentHistoryPage,
+  renderAssignmentViewPage,
+  renderCalendarPage,
+  renderContentListPage,
+  renderCourseHomePage,
+  renderCourseToolsPage,
+  renderDiscussionsPage,
+  renderGoalPerformancePage,
+  renderGoalsPage,
+  renderGroupPage,
+  renderMyBlackboardContentPage,
+  renderMyGradesPage,
+  renderNotificationGeneralSettingsPage,
+  renderNotificationMatrixPage,
+  renderNotificationSettingsHub,
+  renderPersonalInformationPage,
+  renderPortalAnnouncementModule,
+  renderPortalCourseListFragment,
+  renderPortalModuleLinks,
+  renderPortalNoItems,
+  renderPortalPage,
+  renderPortalRefreshXml,
+  renderSendEmailPage,
+  renderStaffContactsPage,
+  renderStudentErrorPage,
+  renderStudentToolPage,
+  renderTasksPage,
+  renderUserDirectoryPage,
+  syntheticCourseTools,
+  type MyGradesRowRender,
+} from './student-templates';
 
 /**
  * Synthetic HCMIU Blackboard Learn emulator.
@@ -43,7 +79,10 @@ export const EMULATOR_SESSION_COOKIE = 's_session_id';
 export const EMULATOR_JSESSIONID_COOKIE = 'JSESSIONID';
 export const EMULATOR_NONCE_FIELD = 'blackboard.platform.security.NonceUtil.nonce';
 export const EMULATOR_CATALOG_PATH = '/webapps/blackboard/execute/viewCatalog';
-export const EMULATOR_GUEST_NEW_LOC_DEFAULT = '/webapps/blackboard/execute/viewCatalog?type=Course';
+export const EMULATOR_PORTAL_PATH = '/webapps/portal';
+export const EMULATOR_PORTAL_DEFAULT_LOCATION =
+  '/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1';
+export const EMULATOR_GUEST_NEW_LOC_DEFAULT = EMULATOR_PORTAL_DEFAULT_LOCATION;
 
 /** Observed live response text (missing Authorization on the token endpoint). */
 export const OAUTH_MISSING_AUTHORIZATION_MESSAGE =
@@ -106,10 +145,25 @@ function sessionCookieHeaders(sessionId: string): string[] {
   ];
 }
 
+function portalSessionCookieHeader(sessionId: string): string {
+  return (
+    EMULATOR_JSESSIONID_COOKIE +
+    '=' +
+    encodeURIComponent(sessionId) +
+    '; Path=' +
+    EMULATOR_PORTAL_PATH +
+    '; HttpOnly; SameSite=Lax'
+  );
+}
+
 function clearSessionCookieHeaders(): string[] {
   return [
     EMULATOR_SESSION_COOKIE + '=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax',
     EMULATOR_JSESSIONID_COOKIE + '=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax',
+    EMULATOR_JSESSIONID_COOKIE +
+      '=; Path=' +
+      EMULATOR_PORTAL_PATH +
+      '; Max-Age=0; HttpOnly; SameSite=Lax',
   ];
 }
 
@@ -124,6 +178,21 @@ function htmlResponse(html: string, status = 200, cookies: string[] = []): Respo
 function textResponse(text: string, status: number): Response {
   const headers = new Headers();
   headers.set('content-type', 'text/plain; charset=utf-8');
+  return new Response(text, { status, headers });
+}
+
+function xmlResponse(text: string, status = 200, cookies: string[] = []): Response {
+  const headers = new Headers();
+  headers.set('content-type', 'application/xml;charset=UTF-8');
+  headers.set('cache-control', 'no-store');
+  for (const cookie of cookies) headers.append('set-cookie', cookie);
+  return new Response(text, { status, headers });
+}
+
+function dwrResponse(text: string, status = 200): Response {
+  const headers = new Headers();
+  headers.set('content-type', 'text/plain; charset=UTF-8');
+  headers.set('cache-control', 'no-store');
   return new Response(text, { status, headers });
 }
 
@@ -409,6 +478,125 @@ export class BlackboardEmulator {
       return this.handleCatalog(request, url);
     }
 
+    if (path === '/webapps/portal/execute/tabs/tabAction') {
+      return this.handlePortalTab(request, url);
+    }
+
+    if (path.startsWith('/webapps/portal/dwr_open/call/plaincall/')) {
+      return this.handleDwrCall(request, url, path);
+    }
+
+    if (path === '/webapps/blackboard/execute/launcher') {
+      return this.handleCourseLauncher(request, url);
+    }
+
+    if (path === '/webapps/blackboard/content/launchLink.jsp') {
+      return this.handleContentLaunchLink(request, url);
+    }
+
+    if (path === '/webapps/blackboard/execute/modulepage/view') {
+      return this.handleCourseHome(request, url);
+    }
+
+    if (path === '/webapps/blackboard/content/listContent.jsp') {
+      return this.handleContentList(request, url);
+    }
+
+    if (path === '/webapps/blackboard/execute/announcement') {
+      return this.handleAnnouncement(request, url);
+    }
+
+    if (path === '/webapps/blackboard/execute/staffinfo/manageStaffInfo') {
+      return this.handleStaffContacts(request, url);
+    }
+
+    if (path === '/webapps/discussionboard/do/conference') {
+      return this.handleDiscussions(request, url);
+    }
+
+    if (path === '/webapps/assignment/uploadAssignment') {
+      return this.handleAssignment(request, url);
+    }
+
+    if (path === '/webapps/assignment/download') {
+      return this.handleAssignmentDownload(request, url);
+    }
+
+    if (path === '/webapps/bb-mygrades-BBLEARN/myGrades' || path === '/webapps/gradebook/do/student/viewGrades') {
+      return this.handleMyGrades(request, url);
+    }
+
+    if (path === '/webapps/blackboard/execute/course/tools/settings') {
+      return this.handleCourseTools(request, url);
+    }
+
+    if (path === '/webapps/blackboard/execute/modulepage/viewGroup') {
+      return this.handleGroup(request, url);
+    }
+
+    if (path === '/webapps/blackboard/execute/viewCalendar') {
+      return this.handleGlobalTool(request, url, 'calendar');
+    }
+
+    if (path === '/webapps/blackboard/execute/taskEditList') {
+      return this.handleGlobalTool(request, url, 'tasks');
+    }
+
+    if (path === '/webapps/gradebook/do/student/viewCourses') {
+      return this.handleGlobalTool(request, url, 'my-grades');
+    }
+
+    if (path === '/webapps/blackboard/execute/myEmailTool') {
+      return this.handleGlobalTool(request, url, 'send-email');
+    }
+
+    if (path === '/webapps/blackboard/execute/userManager') {
+      return this.handleGlobalTool(request, url, 'user-directory');
+    }
+
+    if (path === '/webapps/blackboard/execute/addressBook/manage') {
+      return this.handleGlobalTool(request, url, 'address-book');
+    }
+
+    if (path === '/webapps/blackboard/execute/personalInfo') {
+      return this.handleGlobalTool(request, url, 'personal-information');
+    }
+
+    if (path === '/webapps/blackboard/execute/nautilus/notificationSettingsCaret') {
+      return this.handleGlobalTool(request, url, 'notification-settings');
+    }
+
+    if (path === '/webapps/blackboard/execute/nautilus/configureUserGeneralSettings') {
+      return this.handleGlobalTool(request, url, 'notification-general');
+    }
+
+    if (path === '/webapps/blackboard/execute/nautilus/displayNotificationSettings') {
+      return this.handleGlobalTool(request, url, 'notification-course');
+    }
+
+    if (path === '/webapps/blackboard/execute/nautilus/configureUserNotificationSettings') {
+      return this.handleGlobalTool(request, url, 'notification-bulk');
+    }
+
+    if (path === '/webapps/bbgs-goal-performance-BBLEARN/app/progress/program') {
+      return this.handleGlobalTool(request, url, 'goal-performance');
+    }
+
+    if (path === '/webapps/goal/execute/documentSubDocManagement') {
+      return this.handleGlobalTool(request, url, 'goals');
+    }
+
+    if (path === '/webapps/blackboard/execute/viewExtendedHelp') {
+      return this.handleGlobalTool(request, url, 'generic');
+    }
+
+    if (path === '/webapps/api-gateway/launch-auth-management') {
+      return htmlResponse(
+        '<!DOCTYPE html><html><head><title>Not Found</title></head><body><h1>404 Not Found</h1></body></html>',
+        404,
+      );
+    }
+
     return htmlResponse(
       '<!DOCTYPE html><html><head><title>Not Found</title></head><body><h1>404 Not Found</h1></body></html>',
       404,
@@ -527,6 +715,7 @@ export class BlackboardEmulator {
       return redirectResponse('/', clearSessionCookieHeaders());
     }
 
+
     const userName = (form.user_id ?? '').trim();
     const password = form.password ?? '';
     const user = userName && password ? this.store.authenticate(userName, password) : null;
@@ -539,11 +728,14 @@ export class BlackboardEmulator {
     session.userId = user.id;
     this.store.issueNonce(session);
     const location = safeNewLocation(rawNewLocation) || EMULATOR_GUEST_NEW_LOC_DEFAULT;
-    return redirectResponse(location, baseCookies);
+    // Observed live behavior: the portal gets its own path-scoped JSESSIONID
+    // (/webapps/portal) in addition to the root/login cookies.
+    return redirectResponse(location, [...baseCookies, portalSessionCookieHeader(session.id)]);
   }
 
-  private handleCatalog(request: Request, url: URL): Response {
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
+  private async handleCatalog(request: Request, url: URL): Promise<Response> {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD' && method !== 'POST') {
       return textResponse('Method Not Allowed', 405);
     }
     const session = this.findSessionFromCookies(request);
@@ -554,10 +746,55 @@ export class BlackboardEmulator {
       return redirectResponse(location);
     }
 
-    const catalogType = url.searchParams.get('type') ?? 'Course';
-    const courses = this.store.courses.filter((course) => !course.organization);
+    let catalogType = url.searchParams.get('type') ?? 'Course';
+    let searchText = (url.searchParams.get('searchText') ?? '').trim();
+    let command = url.searchParams.get('command') ?? 'SavedSearch';
+    let searchField = url.searchParams.get('searchField') ?? '';
+    let searchOperator = url.searchParams.get('searchOperator') ?? 'Contains';
+    if (method === 'POST') {
+      let form: Record<string, string>;
+      try {
+        form = await readFormData(request);
+      } catch {
+        return textResponse('Bad Request', 400);
+      }
+      catalogType = form.type?.trim() || catalogType;
+      searchText = (form.searchText ?? '').trim();
+      command = form.command?.trim() || command;
+      searchField = form.searchField?.trim() || searchField;
+      searchOperator = form.searchOperator?.trim() || searchOperator;
+    }
+
+    let courses = this.store.courses.filter((course) => !course.organization);
+    if (searchText) {
+      const needle = searchText.toLowerCase();
+      const matchesOperator = (value: string): boolean => {
+        const haystack = value.toLowerCase();
+        if (searchOperator === 'Equals') return haystack === needle;
+        if (searchOperator === 'StartsWith') return haystack.startsWith(needle);
+        if (searchOperator === 'NotBlank') return haystack.trim().length > 0;
+        return haystack.includes(needle);
+      };
+      const courseValues = (course: (typeof courses)[number]): Record<string, string> => ({
+        CourseId: course.courseId,
+        CourseName: course.name,
+        CourseDescription: course.description ?? '',
+        Instructor: this.instructorNames(course.id),
+        Term: course.termId ? this.store.findTerm(course.termId)?.name ?? course.termId : '',
+      });
+      // The live GET form sends searchField/searchOperator with
+      // command=SavedSearch. The legacy POST NewSearch form only sends
+      // searchText and keeps the broad search across ID/name/description.
+      const usesField = Boolean(searchField) && (command === 'SavedSearch' || method === 'POST');
+      courses = courses.filter((course) => {
+        const values = courseValues(course);
+        if (usesField) return matchesOperator(values[searchField] ?? '');
+        return [course.courseId, course.name, course.description ?? '']
+          .some((value) => value.toLowerCase().includes(needle));
+      });
+    }
     const rows = renderCourseRows(courses, (courseId) => this.instructorNames(courseId));
-    return htmlResponse(renderCatalogPage(rows, catalogType), 200);
+    return htmlResponse(renderCatalogPage(rows, catalogType, searchText), 200);
   }
 
   private instructorNames(courseId: string): string {
@@ -572,6 +809,831 @@ export class BlackboardEmulator {
       names.push(display);
     }
     return names.join(', ');
+  }
+
+  // --- Authenticated student web UI routes -------------------------------
+
+  private requireStudentSession(
+    request: Request,
+    url: URL,
+  ): Response | { session: SyntheticSession; user: User } {
+    const session = this.findSessionFromCookies(request);
+    if (!session || !session.authenticated || !session.userId) {
+      const newLocation = url.pathname + (url.search || '');
+      return redirectResponse(
+        '/webapps/login/?action=guest_login&new_loc=' + encodeURIComponent(newLocation),
+      );
+    }
+    const user = this.store.userForId(session.userId);
+    if (!user) {
+      return redirectResponse(
+        '/webapps/login/?action=guest_login&new_loc=' +
+          encodeURIComponent(url.pathname + (url.search || '')),
+      );
+    }
+    return { session, user };
+  }
+
+  private requireCourseForUser(courseId: string | null, userId: string): Course | null {
+    if (!courseId) return null;
+    const course = this.store.findCourse(courseId);
+    if (!course || course.organization) return null;
+    const allowed = this.store
+      .studentCoursesForUser(userId)
+      .some((candidate) => candidate.id === course.id);
+    return allowed ? course : null;
+  }
+
+  private async handlePortalTab(request: Request, url: URL): Promise<Response> {
+    const method = request.method.toUpperCase();
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+
+    const courses = this.store.studentCoursesForUser(auth.user.id);
+    const roleFor = (courseId: string): string => {
+      const membership = this.store.memberships.find(
+        (candidate) => candidate.courseId === courseId && candidate.userId === auth.user.id,
+      );
+      return membership?.courseRoleId ?? 'Student';
+    };
+    const courseListHtml = renderPortalCourseListFragment(
+      courses.map((course) => ({ id: course.id, name: course.name, role: roleFor(course.id) })),
+    );
+    const globalAnnouncements = this.store.studentAnnouncementsForCourse(null);
+    const whatsNewLinks = courses
+      .flatMap((course) =>
+        this.store.studentAnnouncementsForCourse(course.id).map((announcement) => ({
+          label: course.name + ': ' + announcement.title,
+          href:
+            '/webapps/blackboard/execute/announcement?method=search&context=course&course_id=' +
+            encodeURIComponent(course.id) +
+            '&announcementId=' +
+            encodeURIComponent(announcement.id),
+        })),
+      )
+      .slice(0, 5);
+
+    if (method === 'POST') {
+      let form: Record<string, string>;
+      try {
+        form = await readFormData(request);
+      } catch {
+        return textResponse('Bad Request', 400);
+      }
+      if ((form.action ?? '') !== 'refreshAjaxModule') {
+        return textResponse('Method Not Allowed', 405);
+      }
+      const modId = form.modId ?? '';
+      let fragment: string;
+      if (modId === '_22_1' || modId === '_3_1') {
+        fragment = courseListHtml;
+      } else if (modId === '_45_1') {
+        fragment = renderPortalModuleLinks(GLOBAL_TOOL_LINKS);
+      } else if (modId === '_1_1') {
+        fragment = renderPortalAnnouncementModule(globalAnnouncements);
+      } else if (modId === '_59_1') {
+        fragment = renderPortalModuleLinks([
+          {
+            label: 'Edit Notification Settings',
+            href: '/webapps/blackboard/execute/nautilus/notificationSettingsCaret?action=display',
+          },
+          { label: 'Actions', href: '#' },
+        ]);
+      } else if (modId === '_56_1') {
+        fragment = renderPortalModuleLinks([
+          {
+            label: 'Edit Notification Settings',
+            href: '/webapps/blackboard/execute/nautilus/notificationSettingsCaret?action=display',
+          },
+          ...whatsNewLinks,
+          { label: 'Actions', href: '#' },
+        ]);
+      } else {
+        fragment = renderPortalNoItems();
+      }
+      return xmlResponse(renderPortalRefreshXml(fragment), 200);
+    }
+
+    if (method !== 'GET' && method !== 'HEAD') {
+      return textResponse('Method Not Allowed', 405);
+    }
+
+    const requestedTab = url.searchParams.get('tab_tab_group_id') ?? '_1_1';
+    const tabGroupId = requestedTab === '_2_1' ? '_2_1' : '_1_1';
+    const notificationSettingsLink = {
+      label: 'Edit Notification Settings',
+      href: '/webapps/blackboard/execute/nautilus/notificationSettingsCaret?action=display',
+    };
+    const coursesSearchForm = [
+      '<form method="post" action="/webapps/blackboard/execute/viewCatalog">',
+      '  <input type="hidden" name="type" id="type" value="Course">',
+      '  <input type="hidden" name="command" id="command" value="NewSearch">',
+      '  <input type="text" name="searchText" id="orgSearchText" value="" size="15">',
+      '  <input type="submit" class="button-4" value="Go">',
+      '</form>',
+    ].join('\n');
+
+    const modules =
+      tabGroupId === '_2_1'
+        ? [
+            {
+              id: '_54_1',
+              title: 'Course Search',
+              extId: 'portal/coursesearch',
+              bodyHtml: coursesSearchForm,
+            },
+            {
+              id: '_3_1',
+              title: 'My Courses',
+              extId: 'learning/advancedcourses',
+              bodyHtml: [
+                '<a class="moduleDetachLink" href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_2_1"></a>',
+                '<div class="moduleContent loading">Please wait while the module loads...</div>',
+              ].join('\n'),
+            },
+            {
+              id: '_22_1',
+              title: 'Course List',
+              extId: 'learning/coursetab-courses',
+              bodyHtml: [
+                '<a class="moduleDetachLink" href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_2_1"></a>',
+                '<div id="div_22_1" class="moduleContent loading">Please wait while the module loads...</div>',
+              ].join('\n'),
+            },
+            {
+              id: '_23_1',
+              title: 'Course Catalog',
+              extId: 'learning/course-catalog',
+              bodyHtml: [
+                '<a class="moduleDetachLink" href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_2_1"></a>',
+                '<div class="moduleContent loading">Please wait while the module loads...</div>',
+              ].join('\n'),
+            },
+          ]
+        : [
+            {
+              id: '_45_1',
+              title: 'Tools',
+              extId: 'portal/tools/my_institution',
+              bodyHtml: renderPortalModuleLinks(GLOBAL_TOOL_LINKS),
+            },
+            {
+              id: '_59_1',
+              title: 'Alerts',
+              extId: 'platform/nautilus-alerts',
+              bodyHtml: renderPortalModuleLinks([
+                notificationSettingsLink,
+                { label: 'Actions', href: '#' },
+              ]),
+            },
+            {
+              id: '_56_1',
+              title: "What's New",
+              extId: 'platform/nautilus-whats-new',
+              bodyHtml: renderPortalModuleLinks([
+                notificationSettingsLink,
+                ...whatsNewLinks,
+                { label: 'Actions', href: '#' },
+              ]),
+            },
+            {
+              id: '_1_1',
+              title: 'My Announcements',
+              extId: 'platform/my-announcements',
+              bodyHtml: renderPortalAnnouncementModule(globalAnnouncements),
+            },
+            {
+              id: '_6_1',
+              title: 'My Tasks',
+              extId: 'platform/my-tasks',
+              bodyHtml: renderPortalNoItems('No tasks due.'),
+            },
+            {
+              id: '_3_1',
+              title: 'My Courses',
+              extId: 'learning/advancedcourses',
+              bodyHtml: courseListHtml,
+            },
+            {
+              id: '_71_1',
+              title: 'Reports',
+              extId: 'bbgs/settingsRptFrmwrk.module.reportlist.title',
+              bodyHtml: renderPortalNoItems('No reports.'),
+            },
+          ];
+
+    const heading = tabGroupId === '_2_1' ? 'Courses' : 'My Institution';
+    const html = renderPortalPage({
+      activeTabGroupId: tabGroupId,
+      pageTitle: heading,
+      heading,
+      modules,
+    });
+    return htmlResponse(html, 200);
+  }
+
+  private renderDwrException(className: string, message: string): string {
+    const safeClass = className.replace(/"/g, '');
+    const safeMessage = message.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    return (
+      "throw 'allowScriptTagRemoting is false.';\n" +
+      '//#DWR-INSERT\n' +
+      '//#DWR-REPLY\n' +
+      "dwr.engine._remoteHandleException('1','0',{javaClassName:\"" +
+      safeClass +
+      '\",message:\"' +
+      safeMessage +
+      '\"});\n'
+    );
+  }
+
+  private renderDwrReply(
+    service: string,
+    method: string,
+    params: string[],
+    userId: string,
+  ): string {
+    const prologue =
+      "throw 'allowScriptTagRemoting is false.';\n//#DWR-INSERT\n//#DWR-REPLY\n";
+    const callback = (statements: string[]): string =>
+      prologue +
+      statements.join('\n') +
+      "\ndwr.engine._remoteHandleCallback('1','0',s0);\n";
+
+    if (service === 'NautilusViewService' && method === 'getUnreadCountViewInfo') {
+      if (params.length !== 1) {
+        return this.renderDwrException('java.lang.Throwable', 'Error');
+      }
+      return callback([
+        'var s0={};var s1={};var s2={};var s3={};var s4=[];',
+        's1.blogTotalUnreadCount=2;s1.blogUnreadCount=1;',
+        's2.forumTotalUnreadCount=3;s2.forumUnreadCount=1;',
+        's3.journalTotalUnreadCount=0;s3.journalUnreadCount=0;',
+        's0.blogUnreadInfo=s1;s0.discussionBoardUnreadInfo=s2;s0.journalUnreadInfo=s3;s0.resources=s4;',
+      ]);
+    }
+
+    if (service === 'NautilusViewService' && method === 'getViewInfo') {
+      // Live re-probes with zero, one and two string arguments all returned
+      // java.lang.Throwable with message "Error".
+      return this.renderDwrException('java.lang.Throwable', 'Error');
+    }
+
+    if (service === 'NautilusViewService' && method === 'getEwsViewInfo') {
+      if (params.length !== 1) {
+        return this.renderDwrException('java.lang.Throwable', 'Error');
+      }
+      return callback([
+        'var s0={};',
+        's0.actionsList=null;',
+        's0.courseIdToCourseNameMap=null;',
+        's0.courseIdToEwsDisplayMap=null;',
+        's0.courseIdsList=null;',
+        's0.courseLinks=null;',
+        's0.ewsIdToEwsDisplayMap=null;',
+      ]);
+    }
+
+    return this.renderDwrException(
+      'java.lang.IllegalArgumentException',
+      'Unknown DWR method: ' + service + '.' + method,
+    );
+  }
+
+  private async handleDwrCall(request: Request, url: URL, path: string): Promise<Response> {
+    if (request.method.toUpperCase() !== 'POST') {
+      return textResponse('Method Not Allowed', 405);
+    }
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+
+    let bodyText = '';
+    try {
+      bodyText = await request.text();
+    } catch {
+      bodyText = '';
+    }
+    const fields: Record<string, string> = {};
+    for (const line of bodyText.split(/\r?\n/)) {
+      const equals = line.indexOf('=');
+      if (equals <= 0) continue;
+      const key = line.slice(0, equals).trim();
+      const value = line.slice(equals + 1);
+      if (key && fields[key] === undefined) fields[key] = value;
+    }
+
+    if (fields.httpSessionId && fields.httpSessionId !== auth.session.id) {
+      return dwrResponse(this.renderDwrException('java.lang.SecurityException', 'Invalid session'));
+    }
+
+    const prefix = '/webapps/portal/dwr_open/call/plaincall/';
+    const tail = path.slice(prefix.length);
+    if (!tail.endsWith('.dwr')) {
+      return dwrResponse(
+        this.renderDwrException('java.lang.IllegalArgumentException', 'Invalid DWR endpoint'),
+      );
+    }
+    const base = tail.slice(0, -4);
+    const dot = base.indexOf('.');
+    const service = dot >= 0 ? base.slice(0, dot) : base;
+    const method = dot >= 0 ? base.slice(dot + 1) : '';
+    const paramEntries = Object.entries(fields).filter(([key]) => /^c0-param\d+$/.test(key));
+    paramEntries.sort(
+      (a, b) =>
+        Number(a[0].slice('c0-param'.length)) - Number(b[0].slice('c0-param'.length)),
+    );
+    const params = paramEntries.map(([, raw]) => {
+      const colon = raw.indexOf(':');
+      return colon >= 0 ? raw.slice(colon + 1) : raw;
+    });
+
+    return dwrResponse(this.renderDwrReply(service, method, params, auth.user.id));
+  }
+
+  private handleCourseLauncher(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const id = url.searchParams.get('id') ?? url.searchParams.get('course_id');
+    const course = this.requireCourseForUser(id, auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    return redirectResponse(
+      '/webapps/blackboard/execute/modulepage/view?course_id=' +
+        encodeURIComponent(course.id) +
+        '&cmp_tab_id=_2_1&mode=view',
+    );
+  }
+
+  private handleContentLaunchLink(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const courseId = url.searchParams.get('course_id');
+    const course = this.requireCourseForUser(courseId, auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+
+    const tocId = url.searchParams.get('toc_id');
+    const toolId = url.searchParams.get('tool_id');
+    let target: string | null = null;
+    if (tocId) {
+      target =
+        '/webapps/blackboard/execute/modulepage/view?course_id=' +
+        encodeURIComponent(course.id) +
+        '&cmp_tab_id=_2_1&mode=view';
+    } else if (toolId === '_136_1') {
+      target =
+        '/webapps/blackboard/execute/announcement?method=search&context=course&course_id=' +
+        encodeURIComponent(course.id) +
+        '&mode=view';
+    } else if (toolId === '_153_1') {
+      target =
+        '/webapps/blackboard/execute/staffinfo/manageStaffInfo?course_id=' +
+        encodeURIComponent(course.id) +
+        '&mode=view';
+    } else if (toolId === '_144_1') {
+      target =
+        '/webapps/discussionboard/do/conference?action=list_forums&course_id=' +
+        encodeURIComponent(course.id) +
+        '&nav=discussion_board_entry&mode=view';
+    } else if (toolId === '_9_1') {
+      target =
+        '/webapps/blackboard/execute/course/tools/settings?dispatch=viewShowHideTool&course_id=' +
+        encodeURIComponent(course.id) +
+        '&family=course_tools_area&mode=view';
+    } else if (toolId === '_158_1') {
+      target =
+        '/webapps/bb-mygrades-BBLEARN/myGrades?course_id=' +
+        encodeURIComponent(course.id) +
+        '&stream_name=mygrades&is_stream=false';
+    } else if (toolId === '_160_1') {
+      target = '/webapps/blackboard/execute/viewExtendedHelp';
+    }
+    if (!target) {
+      target =
+        '/webapps/blackboard/content/listContent.jsp?course_id=' +
+        encodeURIComponent(course.id) +
+        '&mode=view';
+    }
+    return redirectResponse(target);
+  }
+
+  private handleCourseHome(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    const rootItems = this.store.studentContentForCourse(course.id, null);
+    const groups = this.store.studentGroupsForCourse(course.id);
+    const announcements = this.store.studentAnnouncementsForCourse(course.id);
+    return htmlResponse(
+      renderCourseHomePage({
+        course,
+        rootItems,
+        groups,
+        announcementsCount: announcements.length,
+      }),
+      200,
+    );
+  }
+
+  private handleContentList(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+
+    const requestedContentId = (url.searchParams.get('content_id') ?? '').trim() || null;
+    let parentId: string | null = null;
+    let contentId: string | null = requestedContentId;
+    if (requestedContentId) {
+      const item = this.store.studentContent.find(
+        (candidate) => candidate.courseId === course.id && candidate.id === requestedContentId,
+      );
+      if (item?.kind === 'folder') {
+        parentId = item.id;
+      } else {
+        contentId = null;
+      }
+    }
+    const items = this.store.studentContentForCourse(course.id, parentId);
+    const assignmentForItem = new Map(
+      this.store.studentAssignments
+        .filter((assignment) => assignment.courseId === course.id)
+        .map((assignment) => [assignment.contentId, assignment] as const),
+    );
+    const groupForCourse = this.store.studentGroupsForCourse(course.id)[0];
+    return htmlResponse(
+      renderContentListPage({ course, contentId, parentId, items, assignmentForItem, groupForCourse }),
+      200,
+    );
+  }
+
+  private handleAnnouncement(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+
+    const courseId = (url.searchParams.get('course_id') ?? '').trim() || null;
+    let course: Course | null = null;
+    if (courseId) {
+      course = this.requireCourseForUser(courseId, auth.user.id);
+      if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    }
+    const context =
+      (url.searchParams.get('context') ?? '').trim() || (course ? 'course' : 'institution');
+    const announcements = course
+      ? this.store.studentAnnouncementsForCourse(course.id)
+      : this.store.studentAnnouncementsForCourse(null);
+    const viewChoice = url.searchParams.get('viewChoice') ?? 'all';
+    return htmlResponse(
+      renderAnnouncementsPage({
+        courseId: course?.id ?? null,
+        courseName: course?.name ?? null,
+        context,
+        announcements,
+        viewChoice,
+      }),
+      200,
+    );
+  }
+
+  private handleStaffContacts(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    const contacts = this.store.studentContactsForCourse(course.id);
+    return htmlResponse(renderStaffContactsPage({ course, contacts }), 200);
+  }
+
+  private handleDiscussions(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    const forums = this.store.studentDiscussionsForCourse(course.id);
+    return htmlResponse(renderDiscussionsPage({ course, forums }), 200);
+  }
+
+  private handleAssignment(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      return textResponse('Method Not Allowed: synthetic emulator is read-only', 405);
+    }
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+
+    const action = url.searchParams.get('action') ?? '';
+    if (action === 'showHistory') {
+      const identifier =
+        url.searchParams.get('outcome_definition_id') ??
+        url.searchParams.get('content_id') ??
+        url.searchParams.get('outcome_id') ??
+        '';
+      let assignment = this.store.findStudentAssignment(course.id, identifier);
+      if (!assignment) {
+        const outcomeId = url.searchParams.get('outcome_id') ?? '';
+        if (outcomeId) assignment = this.store.findStudentAssignment(course.id, outcomeId);
+      }
+      if (!assignment) {
+        return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+      }
+      const attempts = assignment.attempts.filter((attempt) => attempt.userId === auth.user.id);
+      return htmlResponse(renderAssignmentHistoryPage({ course, assignment, attempts }), 200);
+    }
+
+    const contentId = url.searchParams.get('content_id') ?? '';
+    const assignment = this.store.findStudentAssignment(course.id, contentId);
+    if (!assignment) {
+      return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    }
+    const attempts = assignment.attempts.filter((attempt) => attempt.userId === auth.user.id);
+    return htmlResponse(renderAssignmentViewPage({ course, assignment, attempts }), 200);
+  }
+
+  private handleAssignmentDownload(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    const attemptId = url.searchParams.get('attempt_id') ?? '';
+    const fileId = url.searchParams.get('file_id') ?? '';
+    const assignment = this.store.studentAssignments.find(
+      (candidate) =>
+        candidate.courseId === course.id &&
+        candidate.attempts.some(
+          (attempt) =>
+            attempt.userId === auth.user.id &&
+            attempt.attemptId === attemptId &&
+            attempt.fileId === fileId,
+        ),
+    );
+    if (!assignment) {
+      return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    }
+    return textResponse('Synthetic attachment content for ' + (url.searchParams.get('fileName') ?? 'file'), 200);
+  }
+
+  private handleMyGrades(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const courseId = url.searchParams.get('course_id');
+    if (!courseId) return redirectResponse('/webapps/gradebook/do/student/viewCourses');
+    const course = this.requireCourseForUser(courseId, auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+
+    const columns = this.store.columnsForCourse(course.id);
+    const grades = this.store.gradesForUser(course.id, auth.user.id);
+    const courseAssignments = this.store.studentAssignments.filter(
+      (assignment) => assignment.courseId === course.id,
+    );
+    const rows: MyGradesRowRender[] = columns.map((column) => {
+      const grade = grades.find((candidate) => candidate.columnId === column.id);
+      const assignment = column.name.toLowerCase().includes('assignment')
+        ? courseAssignments[0]
+        : undefined;
+      const attempts = assignment
+        ? assignment.attempts.filter((attempt) => attempt.userId === auth.user.id)
+        : [];
+      const historyUrl = assignment
+        ? '/webapps/assignment/uploadAssignment?action=showHistory&course_id=' +
+          encodeURIComponent(course.id) +
+          '&outcome_definition_id=' +
+          encodeURIComponent(assignment.contentId) +
+          (attempts[0] ? '&outcome_id=' + encodeURIComponent(attempts[0].attemptId) : '')
+        : null;
+      const submitted = Boolean(grade);
+      const due = column.grading?.due ?? '';
+      const activityDate = submitted ? attempts[0]?.submittedAt ?? due : due;
+      const activityType =
+        column.grading?.type === 'Attempts' ? 'Test' : assignment ? 'Assignment' : 'Grade Item';
+      return {
+        id: column.id,
+        title: column.name,
+        category: 'Synthetic Category',
+        activityDate,
+        activityType,
+        grade: grade?.text ?? '',
+        pointsPossible: String(column.score?.possible ?? ''),
+        status: submitted ? 'Graded' : 'Not Submitted',
+        submitted,
+        upcoming: !submitted,
+        historyUrl,
+        receiptUrl: submitted
+          ? '/webapps/gradebook/do/instructor/viewAttemptReceipts?course_id=' +
+            encodeURIComponent(course.id) +
+            '&user_id=' +
+            encodeURIComponent(auth.user.id) +
+            '&is_stream=false'
+          : null,
+      };
+    });
+
+    return htmlResponse(renderMyGradesPage({ course, rows, userId: auth.user.id }), 200);
+  }
+
+  private handleCourseTools(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    return htmlResponse(
+      renderCourseToolsPage({
+        course,
+        tools: syntheticCourseTools(course.id),
+        nonce: this.store.issueNonce(auth.session),
+      }),
+      200,
+    );
+  }
+
+  private handleGroup(request: Request, url: URL): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+    if (!course) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    const groups = this.store.studentGroupsForCourse(course.id);
+    const requestedGroupId = url.searchParams.get('group_id') ?? url.searchParams.get('groupId');
+    const group = requestedGroupId
+      ? this.store.findStudentGroup(course.id, requestedGroupId)
+      : groups[0];
+    if (!group) return htmlResponse('<!DOCTYPE html><html><body>404 Not Found</body></html>', 404);
+    const assignment = this.store.studentAssignments.find(
+      (candidate) => candidate.courseId === course.id && candidate.groupId === group.id,
+    );
+    return htmlResponse(renderGroupPage({ course, group, assignment }), 200);
+  }
+
+  private renderSimpleTable(headers: string[], rows: string[][], id: string): string {
+    const head =
+      '<tr>' + headers.map((header) => '<th>' + escapeHtml(header) + '</th>').join('') + '</tr>';
+    const body = rows
+      .map(
+        (row) =>
+          '<tr>' + row.map((cell) => '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>',
+      )
+      .join('');
+    return (
+      '<table id="' +
+      escapeHtml(id) +
+      '"><thead>' +
+      head +
+      '</thead><tbody>' +
+      body +
+      '</tbody></table>'
+    );
+  }
+
+  private handleGlobalTool(request: Request, url: URL, kind: string): Response {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') return textResponse('Method Not Allowed', 405);
+    const auth = this.requireStudentSession(request, url);
+    if (auth instanceof Response) return auth;
+    const courses = this.store.studentCoursesForUser(auth.user.id);
+    const nonce = this.store.issueNonce(auth.session);
+
+    if (kind === 'calendar') {
+      return htmlResponse(renderCalendarPage(), 200);
+    }
+
+    if (kind === 'tasks') {
+      return htmlResponse(renderTasksPage(nonce), 200);
+    }
+
+    if (kind === 'my-grades') {
+      // Live /webapps/gradebook/do/student/viewCourses renders the My Blackboard
+      // Content shell rather than a course-link table.
+      return htmlResponse(renderMyBlackboardContentPage(), 200);
+    }
+
+    if (kind === 'send-email') {
+      return htmlResponse(renderSendEmailPage(courses), 200);
+    }
+
+    if (kind === 'user-directory') {
+      return htmlResponse(renderUserDirectoryPage(), 200);
+    }
+
+    if (kind === 'address-book') {
+      return htmlResponse(renderAddressBookPage(nonce), 200);
+    }
+
+    if (kind === 'personal-information') {
+      return htmlResponse(renderPersonalInformationPage(auth.user.id), 200);
+    }
+
+    if (kind === 'notification-settings') {
+      return htmlResponse(renderNotificationSettingsHub(courses), 200);
+    }
+
+    if (kind === 'notification-general') {
+      return htmlResponse(renderNotificationGeneralSettingsPage(nonce), 200);
+    }
+
+    if (kind === 'notification-course') {
+      const course = this.requireCourseForUser(url.searchParams.get('course_id'), auth.user.id);
+      if (!course) {
+        return htmlResponse(
+          '<!DOCTYPE html><html><body>404 Not Found</body></html>',
+          404,
+        );
+      }
+      const heading = 'Current Notification Setting: ' + course.name;
+      return htmlResponse(
+        renderNotificationMatrixPage({
+          title: heading + ' – Blackboard Learn',
+          heading,
+          formAction:
+            '/webapps/blackboard/execute/nautilus/displayNotificationSettings?action=save',
+          formName: 'settingsForm',
+          nonce,
+          rows: NOTIFICATION_MATRIX_ROWS,
+        }),
+        200,
+      );
+    }
+
+    if (kind === 'notification-bulk') {
+      const contextType = url.searchParams.get('contextType') ?? '';
+      const enrollmentType = url.searchParams.get('enrollmentType') ?? '';
+      // Observed live contract: contextType is a case-sensitive Java enum
+      // (COURSE); lowercase course/institution and other values render an
+      // HTTP 200 Error page instead of a settings matrix.
+      if (contextType !== 'COURSE') {
+        const value = contextType || 'null';
+        return htmlResponse(
+          renderStudentErrorPage(
+            'No enum constant blackboard.platform.nautilus.internal.NotificationMethodSetting.ContextType.' +
+              value,
+          ),
+          200,
+        );
+      }
+      if (enrollmentType !== 'students' && enrollmentType !== 'student') {
+        const value = enrollmentType || 'null';
+        return htmlResponse(
+          renderStudentErrorPage(
+            'No enum constant blackboard.platform.nautilus.internal.NotificationMethodSetting.EnrollmentType.' +
+              value,
+          ),
+          200,
+        );
+      }
+      return htmlResponse(
+        renderNotificationMatrixPage({
+          title: 'Change Settings – Blackboard Learn',
+          heading: 'Change Settings',
+          formAction:
+            '/webapps/blackboard/execute/nautilus/configureUserNotificationSettings?action=save',
+          formName: 'settingsForm',
+          nonce,
+          rows: NOTIFICATION_MATRIX_ROWS,
+        }),
+        200,
+      );
+    }
+
+    if (kind === 'goal-performance') {
+      const displayName =
+        [auth.user.name?.given, auth.user.name?.family].filter(Boolean).join(' ') ||
+        auth.user.userName;
+      return htmlResponse(renderGoalPerformancePage(displayName), 200);
+    }
+
+    if (kind === 'goals') {
+      return htmlResponse(renderGoalsPage(nonce), 200);
+    }
+
+    return htmlResponse(
+      renderStudentToolPage({
+        title: 'Help',
+        heading: 'Help',
+        bodyHtml:
+          '<p>Synthetic Blackboard Learn help page.</p><ul><li><a href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1">Home</a></li></ul>',
+      }),
+      200,
+    );
   }
 
   // --- REST API routes ----------------------------------------------------

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contents><![CDATA[<div class="noItems" style="display:none">All of your courses are hidden.</div>
+<div id="_22_1termCourses_noterm">
+  <h3>Courses where you are: Student</h3>
+  <ul class="portletList-img courseListing coursefakeclass " dir="ltr">
+    <li>
+      <img alt='' src='/images/ci/icons/bookopen_li.gif' width='12' height='12' />
+      <a href="/webapps/blackboard/execute/launcher?type=Course&amp;id=course-demo-001&amp;url=">DEMO101 Demo Course: Foundations of Testing</a>
+      <div class="courseInformation">
+        <span class="courseRole">Instructor:</span>
+        <span class="name">Demo Instructor;</span>
+      </div>
+    </li>
+    <li>
+      <img alt='' src='/images/ci/icons/bookopen_li.gif' width='12' height='12' />
+      <a href="/webapps/blackboard/execute/launcher?type=Course&amp;id=course-demo-002&amp;url=">DEMO102 Demo Course: Data Structures</a>
+      <div class="courseInformation">
+        <span class="courseRole">Instructor:</span>
+        <span class="name">Demo Instructor;</span>
+      </div>
+    </li>
+  </ul>
+</div>]]></contents>
