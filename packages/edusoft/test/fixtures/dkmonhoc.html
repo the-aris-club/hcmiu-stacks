@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Đăng ký môn học - Edusoft HCMIU</title></head>
+<body>
+<div id="header"><div class="user">Xin chào: Nguyễn Văn Demo (SE000001)</div></div>
+<div id="menu">
+  <a href="Default.aspx?page=gioithieu">TRANG CHỦ</a> |
+  <a href="Default.aspx?page=dkmonhoc">ĐĂNG KÝ MÔN HỌC</a>
+</div>
+<form method="post" action="./Default.aspx?page=dkmonhoc" id="form1" enctype="multipart/form-data">
+  <input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+  <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="fixture-viewstate-reg" />
+  <div id="content">
+    <h2>ĐĂNG KÝ MÔN HỌC</h2>
+    <div id="divKhoa"></div><div id="divLop"></div><div id="divNganh"></div>
+    <div id="divMonHoc"><table id="tblMonHoc" class="body-table"></table></div>
+    <div id="divKQ"></div>
+    <div id="divToNhomNguyenVong"></div>
+    <input type="button" id="btnLuu" value="Lưu Đăng Ký" onclick="LuuDanhSachDangKy()" />
+    <input type="button" id="bntXoaChon" value="Xóa" onclick="xoaTuDanhSach(this.form.chk_xoa, false)" />
+    <script type="text/javascript">
+      function LoadDSKhoaLop_load(value) { return value; }
+      LoadDSKhoaLop_load('Lọc môn >>|Lọc khoa >>|Lưu ĐK|Xóa môn|Lưu NV|Vượt TC|Trùng TKB cho phép|Trùng TKB cấm|Chưa chọn xóa|Xác nhận xóa|Xác nhận xóa hết|Nhập điều kiện lọc|Server bận|0|Đóng 0%|Trùng niên chế|Đợi kiểm tra|Ngoài thời gian|Ngoài CN chính|Ngoài CN phụ|Điểm D thấp|Học kỳ lệch |Trùng tiết | tiếp tục?|Trùng thi cấm|Trùng thi chọn|Trùng thi vượt |Quá hạn xóa|Không có môn mở|Thiếu tích lũy |Vượt phạm vi |0');
+    </script>
+  </div>
+</form>
+</body></html>

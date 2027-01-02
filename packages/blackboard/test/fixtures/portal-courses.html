@@ -1,0 +1,49 @@
+<!-- Synthetic fixture mirroring the observed authenticated Courses tab markup with fake demo data. -->
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Welcome, Demo Student – Blackboard Learn</title></head>
+<body class="portal-page">
+<h1 class="hideoff hideFromQuickLinks">Open Quick Links</h1>
+<h2 class="hideFromQuickLinks">Page Landmarks</h2>
+<h1 class="hideoff hideFromQuickLinks"></h1>
+<h1 class="hideoff">Welcome, Demo Student</h1>
+<table id="appTabList" role="presentation"><tr>
+  <td id="IU"><a href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1">IU</a></td>
+  <td id="Courses.label" class="active"><a href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_2_1" class="active" aria-current="true">Courses</a></td>
+</tr></table>
+<div id="content">
+  <div class="portlet" id="module:_54_1"><!-- extid:portal/coursesearch -->
+    <div class="moduleTitle"><h2 class="clearfix">Course Search</h2></div>
+    <div class="moduleContent">
+      <form method="post" action="/webapps/blackboard/execute/viewCatalog">
+        <input type="hidden" name="type" id="type" value="Course">
+        <input type="hidden" name="command" id="command" value="NewSearch">
+        <input type="text" name="searchText" id="orgSearchText" value="" size="15">
+        <input type="submit" class="button-4" value="Go">
+      </form>
+    </div>
+  </div>
+  <div class="portlet" id="module:_3_1"><!-- extid:learning/advancedcourses -->
+    <div class="moduleTitle"><h2 class="clearfix">My Courses</h2></div>
+    <div class="moduleContent">
+      <a class="moduleDetachLink" href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_2_1"></a>
+      <div class="moduleContent loading">Please wait while the module loads...</div>
+    </div>
+  </div>
+  <div class="portlet" id="module:_22_1"><!-- extid:learning/coursetab-courses -->
+    <div class="moduleTitle"><h2 class="clearfix">Course List</h2></div>
+    <div class="moduleContent">
+      <a class="moduleDetachLink" href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_2_1"></a>
+      <div id="div_22_1" class="moduleContent loading">Please wait while the module loads...</div>
+    </div>
+  </div>
+  <div class="portlet" id="module:_23_1"><!-- extid:learning/course-catalog -->
+    <div class="moduleTitle"><h2 class="clearfix">Course Catalog</h2></div>
+    <div class="moduleContent">
+      <a class="moduleDetachLink" href="/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_2_1"></a>
+      <div class="moduleContent loading">Please wait while the module loads...</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

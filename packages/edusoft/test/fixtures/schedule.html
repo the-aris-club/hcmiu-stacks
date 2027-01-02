@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Thời khóa biểu - Edusoft HCMIU</title></head>
+<body>
+<div id="content">
+<h2>THỜI KHÓA BIỂU</h2>
+<form method="post" action="./Default.aspx?page=thoikhoabieu" id="form1" enctype="multipart/form-data">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="fixture-viewstate" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="fixture-validation" />
+<label for="ContentPlaceHolder1_ctl00_ddlChonNHHK">Học kỳ:</label>
+<select name="ctl00$ContentPlaceHolder1$ctl00$ddlChonNHHK" id="ContentPlaceHolder1_ctl00_ddlChonNHHK" onchange="javascript:setTimeout(&#39;__doPostBack(\&#39;ctl00$ContentPlaceHolder1$ctl00$ddlChonNHHK\&#39;,\&#39;\&#39;)&#39;, 0)">
+  <option value="20262" selected="selected">Học kỳ 2 - Năm học 2026-2027</option>
+  <option value="20261">Học kỳ 1 - Năm học 2026-2027</option>
+</select>
+<label for="ContentPlaceHolder1_ctl00_ddlLoai">Loại:</label>
+<select name="ctl00$ContentPlaceHolder1$ctl00$ddlLoai" id="ContentPlaceHolder1_ctl00_ddlLoai" onchange="javascript:setTimeout(&#39;__doPostBack(\&#39;ctl00$ContentPlaceHolder1$ctl00$ddlLoai\&#39;,\&#39;\&#39;)&#39;, 0)">
+  <option value="0" selected="selected">TKB theo tuần</option>
+  <option value="1">TKB học kỳ cá nhân</option>
+</select>
+<label for="ContentPlaceHolder1_ctl00_ddlTuan">Tuần:</label>
+<select name="ctl00$ContentPlaceHolder1$ctl00$ddlTuan" id="ContentPlaceHolder1_ctl00_ddlTuan" onchange="javascript:setTimeout(&#39;__doPostBack(\&#39;ctl00$ContentPlaceHolder1$ctl00$ddlTuan\&#39;,\&#39;\&#39;)&#39;, 0)">
+  <option value="Tuần 22 [Từ 25/01/2027 -- Đến 31/01/2027]" selected="selected">Tuần 22 [Từ 25/01/2027 -- Đến 31/01/2027]</option>
+  <option value="Tuần 23 [Từ 01/02/2027 -- Đến 07/02/2027]">Tuần 23 [Từ 01/02/2027 -- Đến 07/02/2027]</option>
+</select>
+<input type="submit" name="ctl00$ContentPlaceHolder1$ctl00$btnDt" id="ContentPlaceHolder1_ctl00_btnDt" value="btnDt" />
+<input type="button" name="InTKB" id="InTKB" value="In TKB" onclick="LoadDatatablePrint();" />
+<table>
+  <tr>
+    <td align="left">
+      <span id="ContentPlaceHolder1_ctl00_lblNote" class="Label">( Lưu ý: tuần 22 tương ứng với tuần 1 của học kỳ, bắt đầu từ ngày 25/01/2027)</span>
+      <span id="ContentPlaceHolder1_ctl00_lblNote2" class="Label">lblNote2</span>
+    </td>
+  </tr>
+</table>
+<table id="ContentPlaceHolder1_ctl00_Table1" class="classTable" cellspacing="0" cellpadding="1" border="1">
+  <thead>
+    <tr>
+      <td>&nbsp;</td>
+      <td><span>THỨ HAI</span></td><td><span>THỨ BA</span></td><td><span>THỨ TƯ</span></td><td><span>THỨ NĂM</span></td>
+      <td><span>THỨ SÁU</span></td><td><span>THỨ BẢY</span></td><td><span>CHỦ NHẬT</span></td><td>&nbsp;</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td title="Tiết 1 (từ 08:00 đến 08:50)">Tiết 1</td>
+      <td onmouseover="ddrivetip(&#39;CS23CE01&#39;,&#39;Sample Programming&#39;,&#39;CS101IU nhóm 01 &#39;,&#39;Thứ Hai&#39;,&#39;4&#39;,&#39;A1.101&#39;,&#39;1&#39;,&#39;3&#39;,&#39;GV Sample&#39;,&#39;18/01/2027&#39;,&#39;15/06/2027&#39;,&#39;Ghi chú mẫu&#39;,&#39;420&#39;,&#39;ctrl-slot-1&#39;)" rowspan="3">
+        <table><tr><td><span>Sample Programming</span></td></tr><tr><td><span>lblp:</span> <span>A1.101</span></td></tr>
+        </td></tr></table>
+      </td>
+      <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>Tiết 1</td>
+    </tr>
+    <tr>
+      <td title="Tiết 2 (từ 08:50 đến 09:40)">Tiết 2</td>
+      <td>&nbsp;</td>
+      <td rowspan="2">
+        <table><tr><td><span>Sample Marketing</span></td></tr><tr><td><span>Phòng:</span> <span>C3.303</span></td></tr></table>
+      </td>
+      <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>Tiết 2</td>
+    </tr>
+    <tr>
+      <td title="Tiết 3 (từ 09:50 đến 10:40)">Tiết 3</td>
+      <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>Tiết 3</td>
+    </tr>
+    <tr>
+      <td title="Tiết 4 (từ 10:50 đến 11:40)">Tiết 4</td>
+      <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>Tiết 4</td>
+    </tr>
+  </tbody>
+</table>
+</form>
+</div>
+<div id="footer">Copyright © 2009 Edusoft (synthetic fixture)</div>
+</body></html>

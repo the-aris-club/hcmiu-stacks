@@ -1,0 +1,48 @@
+<!-- Synthetic fixture constructed from the observed HCMIU Blackboard Learn login page structure. No real cookies, credentials, or PII. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blackboard Learn</title>
+</head>
+<body id="learn-oe-body" class="login-page">
+<header>
+  <div class="site-name">
+    <h3>BLACKBOARD</h3>
+    <p>International University</p>
+  </div>
+  <nav>
+    <a href="http://blackboard.hcmiu.edu.vn/webapps/blackboard/execute/viewCatalog?type=Course">Course Catalogue</a>
+    <a href="/webapps/login/?action=guest_login">Guest Access</a>
+    <a href="/webapps/blackboard/password">Forgot Your Password?</a>
+  </nav>
+</header>
+<section id="login-form-outer">
+  <div id="loginPageContainer">
+    <div id="loginPane">
+      <div id="loginContainer">
+        <div class="clearfix loginBody">
+          <div id="loginBox">
+            <noscript>
+              <div class="receipt bad editmode alert-box alert">Please enable JavaScript in your browser for the Blackboard application to function.</div>
+            </noscript>
+            <h2>Have an account?</h2>
+            <form action="/webapps/login/" onsubmit="return validate_form( this, false, true );" method="POST" name="login" >
+              <input type="text" name="user_id" id="user_id" size="25" maxlength="50" autocomplete="off"/>
+              <input size="25" name="password" id="password" type="password" autocomplete="off"/>
+              <input id="entry-login" type="submit" value="Login" name="login" class="button expand"/>
+              <input type="hidden" name="action" value="login" />
+              <input type="hidden" name="new_loc" value="" />
+              <input type='hidden' name='blackboard.platform.security.NonceUtil.nonce' value='00000000-0000-4000-8000-000000000001'>
+            </form>
+          </div>
+        </div>
+        <div id="loginText">
+          <p>Welcome to the Blackboard e-Education platform&#8212;designed to enable educational innovations everywhere by connecting people and technology.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

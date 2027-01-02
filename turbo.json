@@ -24,6 +24,12 @@
       "dependsOn": [
         "^check-types"
       ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
     }
   }
 }

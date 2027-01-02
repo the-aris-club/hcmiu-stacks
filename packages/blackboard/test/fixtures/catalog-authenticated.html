@@ -1,0 +1,86 @@
+<!-- Synthetic fixture mirroring the observed authenticated catalog markup with fake demo data. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Browse Course Catalog – Blackboard Learn</title>
+</head>
+<body class="catalog-page">
+<header>
+  <div class="site-name">
+    <h3>BLACKBOARD</h3>
+    <p>International University</p>
+  </div>
+</header>
+<main id="catalog">
+  <h1 class="hideoff hideFromQuickLinks">Open Quick Links</h1>
+  <h2 class="hideFromQuickLinks">Page Landmarks</h2>
+  <h2 class="hideFromQuickLinks">Content Outline</h2>
+  <h2 class="hideFromQuickLinks">Keyboard Shortcuts</h2>
+  <h1 class="hideoff hideFromQuickLinks"></h1>
+  <h1 class="hideoff">Top Frame Tabs</h1>
+  <h2 class="hideoff">Current Location</h2>
+  <h1 id="pageTitleHeader"><span id="pageTitleText">Browse Course Catalog</span></h1>
+  <form id="searchForm" name="myForm" method="get" action="/webapps/blackboard/execute/viewCatalog">
+    <input type="hidden" name="id" id="id" value="">
+    <input type="hidden" name="type" id="type" value="Course">
+    <input type="hidden" name="command" id="command" value="SavedSearch">
+    <input type="hidden" name="moduleId" id="moduleId" value="">
+    <input type="hidden" name="dateSearchDate_datetime" id="dateSearchDate" value="">
+    <input type="hidden" name="pickdate" value="">
+    <input type="hidden" name="pickname" value="">
+    <select name="searchField">
+      <option value="CourseId">ID</option>
+      <option value="CourseName" selected>Name</option>
+      <option value="CourseDescription">Description</option>
+      <option value="Instructor">Instructor</option>
+      <option value="Term">Term</option>
+    </select>
+    <select name="searchOperator">
+      <option value="Contains" selected>Contains</option>
+      <option value="Equals">Equal to</option>
+      <option value="StartsWith">Starts with</option>
+      <option value="NotBlank">Not blank</option>
+    </select>
+    <input type="text" name="searchText" id="searchText" value="">
+    <select name="dateSearchOperator">
+      <option value="GreaterThan">After</option>
+      <option value="LessThan" selected>Before</option>
+    </select>
+    <input type="text" name="dateSearchDate_date" id="dp_dateSearchDate_date" value="">
+    <input type="submit" value="Go">
+  </form>
+  <h3 class="hideoff">List Actions (Above List)</h3>
+  <h3 class="hideoff">List Actions (Below List)</h3>
+  <h3 class="hideoff">Paging Options</h3>
+  <table id="listContainer_datatable" class="inventory sortable $wrappingTableClass">
+    <thead>
+      <tr><th>Course ID</th><th>Course Name</th><th>Instructor</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>DEMO101</th>
+        <td><span class="mobile-table-label">Course Name:</span> <span class="table-data-cell-value">DEMO101 Demo Course: Foundations of Testing</span></td>
+        <td><span class="mobile-table-label">Instructor:</span> <span class="table-data-cell-value">Demo Instructor</span></td>
+        <td><span class="mobile-table-label">Description:</span> <span class="table-data-cell-value">Synthetic course used by the Blackboard emulator.</span></td>
+      </tr>
+      <tr>
+        <th>DEMO102</th>
+        <td><span class="mobile-table-label">Course Name:</span> <span class="table-data-cell-value">DEMO102 Demo Course: Data Structures</span></td>
+        <td><span class="mobile-table-label">Instructor:</span> <span class="table-data-cell-value">Demo Instructor</span></td>
+        <td><span class="mobile-table-label">Description:</span> <span class="table-data-cell-value">Second synthetic course.</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="sortLinks">
+    <a href="?sortCol=identifier&amp;sortDir=DESCENDING&amp;numResults=25&amp;type=Course&amp;command=SavedSearch">Course ID</a>
+    <a href="?sortCol=name&amp;sortDir=ASCENDING&amp;numResults=25&amp;type=Course&amp;command=SavedSearch">Course Name</a>
+  </div>
+  <div class="pagingLinks">
+    <a href="?startIndex=25&amp;numResults=25&amp;type=Course&amp;command=SavedSearch">Next</a>
+    <a href="?editPaging=false&amp;showAll=true&amp;showAllMax=1000&amp;type=Course&amp;command=SavedSearch&amp;startIndex=0">Show All</a>
+    <a href="?editPaging=true&amp;type=Course&amp;command=SavedSearch">Go</a>
+  </div>
+</main>
+</body>
+</html>

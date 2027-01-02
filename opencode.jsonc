@@ -6,7 +6,7 @@
         "type": "local",
         "command": [
           "/Users/xirothedev/.nvm/versions/node/v22.23.4/bin/node",
-          "/Users/xirothedev/.npm/_npx/9b9809298fe40d2c/node_modules/.bin/rea",
+          "/Users/xirothedev/.nvm/versions/node/v22.23.4/lib/node_modules/rea-agents/scripts/rea.mjs",
           "mcp"
         ],
         "disabled": false,
