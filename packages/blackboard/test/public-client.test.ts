@@ -19,7 +19,7 @@ afterAll(() => {
 });
 
 function newClient(): BlackboardClient {
-  return new BlackboardClient({ baseUrl: running.url });
+  return new BlackboardClient({ allowWrites: true, baseUrl: running.url });
 }
 
 async function captureError(action: () => Promise<unknown>): Promise<unknown> {
@@ -187,7 +187,7 @@ describe('BlackboardClient public session flow', () => {
   });
 
   test('fetchAuthenticated throws when a 200 response contains the login form', async () => {
-    const loginClient = new BlackboardClient({ baseUrl: running.url });
+    const loginClient = new BlackboardClient({ allowWrites: true, baseUrl: running.url });
     // fetchAuthenticated on the login page itself detects the form in the response body.
     const error = await captureError(() => loginClient.fetchAuthenticated('/webapps/login/'));
     expect(error).toBeInstanceOf(BlackboardSessionError);

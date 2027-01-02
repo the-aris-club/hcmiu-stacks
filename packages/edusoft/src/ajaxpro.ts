@@ -1,3 +1,4 @@
+import { redact } from './redact';
 import { AjaxProRemoteError, EdusoftError, EdusoftHttpError, type AjaxProErrorInfo } from './errors';
 import type { HttpSession } from './http';
 
@@ -98,7 +99,7 @@ export function parseAjaxProResponse<T = unknown>(body: string): AjaxProEnvelope
   try {
     parsed = JSON.parse(trimmed);
   } catch (cause) {
-    throw new EdusoftError(`Invalid AjaxPro JSON response: ${trimmed.slice(0, 120)}`, { cause });
+    throw new EdusoftError(`Invalid AjaxPro JSON response: ${redact(trimmed).slice(0, 120)}`, { cause });
   }
 
   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {

@@ -16,7 +16,7 @@ afterAll(() => {
 });
 
 async function loginStudent(): Promise<BlackboardStudentClient> {
-  const client = new BlackboardStudentClient({ baseUrl: running.url });
+  const client = new BlackboardStudentClient({ allowWrites: true, baseUrl: running.url });
   await client.login('student.demo', 'demo-pass-1234');
   return client;
 }
@@ -32,7 +32,7 @@ async function captureError(action: () => Promise<unknown>): Promise<unknown> {
 
 describe('BlackboardStudentClient authentication and portal', () => {
   test('requires an authenticated session and uses the portal-scoped JSESSIONID for DWR', async () => {
-    const anonymous = new BlackboardStudentClient({ baseUrl: running.url });
+    const anonymous = new BlackboardStudentClient({ allowWrites: true, baseUrl: running.url });
     const error = await captureError(() => anonymous.fetchPortal());
     expect(error).toBeInstanceOf(BlackboardSessionError);
 

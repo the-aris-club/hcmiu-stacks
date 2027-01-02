@@ -1,3 +1,4 @@
+import { redact } from './redact';
 export class EdusoftError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);
@@ -16,7 +17,23 @@ export class EdusoftHttpError extends EdusoftError {
     this.status = input.status;
     this.method = input.method;
     this.url = input.url;
-    this.bodySnippet = input.bodySnippet ?? '';
+    this.bodySnippet = redact(input.bodySnippet ?? '');
+  }
+}
+
+/** A request that could change server state was made without allowWrites. */
+export class EdusoftWriteBlockedError extends EdusoftError {
+  constructor(readonly method: string, readonly url: string) {
+    super(`Write blocked: ${method} ${url} requires allowWrites: true`);
+  }
+}
+
+export type EdusoftPostbackErrorCode = 'VIEWSTATE' | 'EVENT_VALIDATION';
+
+/** The server rejected the WebForms state sent with a postback. Re-fetch the page before retrying. */
+export class EdusoftPostbackError extends EdusoftError {
+  constructor(readonly code: EdusoftPostbackErrorCode, readonly url: string) {
+    super(`Edusoft rejected the postback (${code}): ${url}`);
   }
 }
 

@@ -252,7 +252,7 @@ describe('AjaxPro protocol', () => {
       return new Response('{"value":"filtered"}', { status: 200, headers: { 'content-type': 'text/plain' } });
     }) as unknown as typeof fetch;
 
-    const http = new HttpSession({ baseUrl: 'http://edusoft.test', fetch: fakeFetch });
+    const http = new HttpSession({ allowWrites: true, baseUrl: 'http://edusoft.test', fetch: fakeFetch });
     const ajax = new AjaxProClient(http, { token: 'fixture-token' });
     const value = await ajax.call<string>('DangKyMonHoc', 'LocTheoMonHoc', { dkLoc: 'CS' });
     expect(value).toBe('filtered');
@@ -279,7 +279,7 @@ describe('AjaxPro protocol', () => {
   test('maps non-2xx AjaxPro HTTP responses to EdusoftHttpError', async () => {
     const fakeFetch = (async () =>
       new Response('server error fixture', { status: 500, statusText: 'Internal Server Error' })) as unknown as typeof fetch;
-    const http = new HttpSession({ baseUrl: 'http://edusoft.test', fetch: fakeFetch });
+    const http = new HttpSession({ allowWrites: true, baseUrl: 'http://edusoft.test', fetch: fakeFetch });
     const ajax = new AjaxProClient(http);
     await expect(ajax.invoke('/ajaxpro/EduSoft.Web.UC.DangKyMonHoc,EduSoft.Web.ashx', 'LocTheoMonHoc', {})).rejects.toBeInstanceOf(
       EdusoftHttpError,

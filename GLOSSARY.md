@@ -15,6 +15,17 @@ Vocabulary shared across `@hcmiu/edusoft`, `@hcmiu/blackboard`, tests, and docum
 - **SEO-spam injection** — Hidden unrelated anchor links observed in live Edusoft HTML (observed container style `font-size:12px;opacity:0.02;height:1px;overflow:hidden;pointer-events:none;` with root-relative `/<32-hex>` hrefs). They are never followed, parsed as domain data, or emulated; parsers filter hidden subtrees and 32-hex hash hrefs.
 - **Synthetic fixture** — A hand-constructed HTML/JSON file under `packages/*/test/fixtures` based on observed structures but containing only fake data and no raw captures or PII.
 
+## Write lock terms
+
+- **Write** — A request that can change state on a target system. Refused unless the caller opted in.
+- **Read POST** — A POST known to change nothing (login, filtering, search). Any unrecognised POST counts as a write.
+
+## Role terms
+
+- **Student** — A person who studies: views their own courses, schedule, grades and fees, and registers for course offerings.
+- **Instructor** — A person who teaches a course: manages its content, assessments, roster and grades. Vietnamese "giáo viên" / "giảng viên".
+- **Administrator** — A person who manages the system itself: users, terms, courses and enrollments across the institution.
+
 ## Edusoft terms
 
 - **Edusoft** — HCMIU's ASP.NET WebForms academic portal at `https://edusoftweb.hcmiu.edu.vn/Default.aspx`.

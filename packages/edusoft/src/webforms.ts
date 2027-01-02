@@ -1,4 +1,4 @@
-import { EdusoftError } from './errors';
+import { EdusoftError, type EdusoftPostbackErrorCode } from './errors';
 import {
   childElements,
   cleanText,
@@ -246,6 +246,13 @@ export function parseAutoPostBackTarget(element: HtmlElement): AutoPostBackTarge
 
 export function findFormElementById(html: string, id: string): HtmlElement | null {
   return findById(parseHtml(html), id);
+}
+
+/** Recognises the stock ASP.NET error texts for rejected form state (inferred, not observed on HCMIU). */
+export function detectPostbackError(html: string): EdusoftPostbackErrorCode | null {
+  if (/Invalid postback or callback argument/i.test(html)) return 'EVENT_VALIDATION';
+  if (/Validation of viewstate MAC failed|The state information is invalid for this page|Invalid viewstate/i.test(html)) return 'VIEWSTATE';
+  return null;
 }
 
 export function hasLoginPasswordField(html: string): boolean {

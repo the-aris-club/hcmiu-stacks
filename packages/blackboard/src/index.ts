@@ -1,4 +1,6 @@
 export * from './errors';
+export * from './redact';
+export * from './write-guard';
 export * from './types';
 export * from './html';
 export * from './http';

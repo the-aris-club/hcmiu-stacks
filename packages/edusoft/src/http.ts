@@ -1,4 +1,5 @@
-import { EdusoftError, EdusoftHttpError } from './errors';
+import { EdusoftError, EdusoftHttpError, EdusoftWriteBlockedError } from './errors';
+import { isReadPost } from './write-guard';
 
 export interface Cookie {
   name: string;
@@ -212,6 +213,8 @@ export interface HttpClientOptions {
   cookieJar?: CookieJarLike;
   timeoutMs?: number;
   userAgent?: string;
+  /** Permits requests that can change server state. Off by default (ADR 0006). */
+  allowWrites?: boolean;
 }
 
 const DEFAULT_USER_AGENT = '@hcmiu/edusoft/0.1 (+clean-room protocol client)';
@@ -222,6 +225,7 @@ export class HttpSession {
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
   private readonly userAgent: string;
+  readonly allowWrites: boolean;
 
   constructor(options: HttpClientOptions = {}) {
     this.baseUrl = (options.baseUrl ?? 'https://edusoftweb.hcmiu.edu.vn').replace(/\/$/, '');
@@ -229,6 +233,7 @@ export class HttpSession {
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.userAgent = options.userAgent ?? DEFAULT_USER_AGENT;
+    this.allowWrites = options.allowWrites === true;
   }
 
   resolve(pathOrUrl: string): string {
@@ -243,6 +248,10 @@ export class HttpSession {
     let headers: Record<string, string> = { ...(options.headers ?? {}) };
     const redirectChain: string[] = [url];
     const maxRedirects = 10;
+
+    if (!this.allowWrites && method !== 'GET' && method !== 'HEAD') {
+      if (method !== 'POST' || !isReadPost(url, headers, body ?? '')) throw new EdusoftWriteBlockedError(method, url);
+    }
 
     for (let redirects = 0; ; redirects += 1) {
       const requestHeaders: Record<string, string> = {

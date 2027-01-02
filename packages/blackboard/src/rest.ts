@@ -1,4 +1,4 @@
-import { BlackboardApiError, BlackboardError } from './errors';
+import { BlackboardApiError, BlackboardError, BlackboardWriteBlockedError } from './errors';
 import type {
   Attempt,
   AttemptListQuery,
@@ -64,6 +64,8 @@ export interface BlackboardRestClientOptions {
   /** Injectable clock in milliseconds, mainly for deterministic tests. */
   now?: () => number;
   tokenPath?: string;
+  /** Permits requests that can change server state. Off by default (ADR 0006). */
+  allowWrites?: boolean;
 }
 
 export interface RequestOptions {
@@ -162,6 +164,7 @@ export class BlackboardRestClient {
   private readonly now: () => number;
   private readonly tokenPath: string;
 
+  readonly allowWrites: boolean;
   private cachedToken: CachedToken | null = null;
   private tokenPromise: Promise<CachedToken> | null = null;
 
@@ -175,6 +178,7 @@ export class BlackboardRestClient {
     this.tokenSkewSeconds = Math.max(0, options.tokenSkewSeconds ?? DEFAULT_TOKEN_SKEW_SECONDS);
     this.now = options.now ?? (() => Date.now());
     this.tokenPath = options.tokenPath ?? DEFAULT_TOKEN_PATH;
+    this.allowWrites = options.allowWrites === true;
   }
 
   /**
@@ -300,6 +304,9 @@ export class BlackboardRestClient {
   async request<T>(method: string, pathOrUrl: string, options: RequestOptions = {}): Promise<T> {
     const normalizedMethod = method.toUpperCase();
     const url = this.resolveUrl(pathOrUrl, options.query);
+    if (!this.allowWrites && normalizedMethod !== 'GET' && normalizedMethod !== 'HEAD') {
+      throw new BlackboardWriteBlockedError(normalizedMethod, url.toString());
+    }
     const useAuth = options.auth !== false;
     const retryOnUnauthorized = options.retryOnUnauthorized !== false;
 

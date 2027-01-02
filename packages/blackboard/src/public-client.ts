@@ -1,4 +1,5 @@
-import { BlackboardError, BlackboardHttpError, BlackboardLoginError, BlackboardSessionError } from './errors';
+import { BlackboardError, BlackboardHttpError, BlackboardLoginError, BlackboardSessionError, BlackboardWriteBlockedError } from './errors';
+import { isReadPost } from './write-guard';
 import { MemoryCookieJar, type CookieJarLike } from './http';
 import { parseCatalogPage, parseGuestLoginPage, type CatalogPage, type GuestLoginPage } from './pages/catalog';
 import { buildLoginFormBody, parseLoginPage, type LoginPage } from './pages/login';
@@ -38,6 +39,8 @@ export interface BlackboardClientOptions {
   cookieJar?: CookieJarLike;
   timeoutMs?: number;
   userAgent?: string;
+  /** Permits requests that can change server state. Off by default (ADR 0006). */
+  allowWrites?: boolean;
 }
 
 export interface BlackboardRawPage {
@@ -118,6 +121,7 @@ export class BlackboardClient {
   private readonly fetchImpl: FetchLike;
   private readonly timeoutMs: number;
   private readonly userAgent: string;
+  readonly allowWrites: boolean;
 
   constructor(options: BlackboardClientOptions = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_BLACKBOARD_BASE_URL).replace(/\/+$/, '');
@@ -125,6 +129,7 @@ export class BlackboardClient {
     this.cookieJar = options.cookieJar ?? new MemoryCookieJar();
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.userAgent = options.userAgent ?? DEFAULT_USER_AGENT;
+    this.allowWrites = options.allowWrites === true;
   }
 
   /** Fetches the public root landing page ("/") and parses its login form. */
@@ -448,6 +453,11 @@ export class BlackboardClient {
 
   /** Sends one HTTP request without following redirects, storing any Set-Cookie headers. */
   private async sendOnce(url: string, init: RawRequestInit): Promise<FetchResult> {
+    const method = (init.method ?? 'GET').toUpperCase();
+    if (!this.allowWrites && method !== 'GET' && method !== 'HEAD') {
+      const body = init.body instanceof URLSearchParams ? init.body.toString() : typeof init.body === 'string' ? init.body : '';
+      if (method !== 'POST' || !isReadPost(url, body)) throw new BlackboardWriteBlockedError(method, url);
+    }
     const headers = this.mergeHeaders(init);
     const cookieHeader = this.cookieJar.getCookieHeader(url);
     if (cookieHeader && !headers.has('cookie')) headers.set('cookie', cookieHeader);

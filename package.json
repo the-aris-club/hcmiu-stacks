@@ -11,7 +11,8 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "scan-secrets": "bun run scripts/scan-secrets.ts"
   },
   "dependencies": {
     "@hcmiu/blackboard": "workspace:*",

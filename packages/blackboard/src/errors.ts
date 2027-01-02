@@ -1,3 +1,4 @@
+import { redact } from './redact';
 import type { RestException } from './types';
 
 export class BlackboardError extends Error {
@@ -28,7 +29,7 @@ export class BlackboardHttpError extends BlackboardError {
     this.status = input.status;
     this.method = input.method;
     this.url = input.url;
-    this.bodySnippet = input.bodySnippet ?? '';
+    this.bodySnippet = redact(input.bodySnippet ?? '');
   }
 }
 
@@ -46,6 +47,13 @@ export class BlackboardLoginError extends BlackboardError {
     super(message);
     this.code = code;
     this.url = url;
+  }
+}
+
+/** A request that could change server state was made without allowWrites. */
+export class BlackboardWriteBlockedError extends BlackboardError {
+  constructor(readonly method: string, readonly url: string) {
+    super(`Write blocked: ${method} ${url} requires allowWrites: true`);
   }
 }
 

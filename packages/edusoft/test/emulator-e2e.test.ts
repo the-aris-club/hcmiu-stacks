@@ -28,7 +28,7 @@ async function loggedInClient(options: EdusoftEmulatorOptions = {}): Promise<{
   client: EdusoftClient;
 }> {
   const instance = startEmulator(options);
-  const client = new EdusoftClient({ baseUrl: instance.url });
+  const client = new EdusoftClient({ allowWrites: true, baseUrl: instance.url });
   await client.login('student.demo', 'demo-pass-1234');
   return { running: instance, client };
 }
@@ -40,7 +40,7 @@ afterEach(() => {
 describe('emulator authentication and session lifecycle', () => {
   test('redirects unauthenticated page requests and returns the observed AjaxPro NullReferenceException envelope', async () => {
     const instance = startEmulator();
-    const client = new EdusoftClient({ baseUrl: instance.url });
+    const client = new EdusoftClient({ allowWrites: true, baseUrl: instance.url });
 
     await expect(client.getHome()).rejects.toBeInstanceOf(EdusoftSessionError);
     await expect(client.getSchedule()).rejects.toBeInstanceOf(EdusoftSessionError);
@@ -60,7 +60,7 @@ describe('emulator authentication and session lifecycle', () => {
 
   test('rejects invalid credentials, preserves the login error message and leaves the client unauthenticated', async () => {
     const instance = startEmulator();
-    const client = new EdusoftClient({ baseUrl: instance.url });
+    const client = new EdusoftClient({ allowWrites: true, baseUrl: instance.url });
 
     await expect(client.login('student.demo', 'wrong-password')).rejects.toBeInstanceOf(EdusoftLoginError);
     try {
@@ -87,13 +87,13 @@ describe('emulator authentication and session lifecycle', () => {
       return baseFetch(input, init);
     }) as unknown as typeof fetch;
 
-    const overloadClient = new EdusoftClient({ baseUrl: instance.url, fetch: withErr('serveroverload') });
+    const overloadClient = new EdusoftClient({ allowWrites: true, baseUrl: instance.url, fetch: withErr('serveroverload') });
     await expect(overloadClient.login('student.demo', 'demo-pass-1234')).rejects.toMatchObject({
       name: 'EdusoftLoginError',
       code: 'SERVER_OVERLOAD',
       message: 'Server quá tải, vui lòng đăng nhập lại!',
     });
-    const reuseClient = new EdusoftClient({ baseUrl: instance.url, fetch: withErr('sessionreuse') });
+    const reuseClient = new EdusoftClient({ allowWrites: true, baseUrl: instance.url, fetch: withErr('sessionreuse') });
     await expect(reuseClient.login('student.demo', 'demo-pass-1234')).rejects.toMatchObject({
       name: 'EdusoftLoginError',
       code: 'SESSION_REUSE',
@@ -103,7 +103,7 @@ describe('emulator authentication and session lifecycle', () => {
 
   test('logs in, exposes the menu, logs out with a cleared cookie jar and expires server-side sessions', async () => {
     const instance = startEmulator();
-    const client = new EdusoftClient({ baseUrl: instance.url });
+    const client = new EdusoftClient({ allowWrites: true, baseUrl: instance.url });
 
     const login = await client.login('student.demo', 'demo-pass-1234');
     expect(login.authenticated).toBe(true);

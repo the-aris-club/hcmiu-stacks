@@ -1,5 +1,5 @@
 import { AjaxProClient } from './ajaxpro';
-import { EdusoftError, EdusoftHttpError, EdusoftLoginError, EdusoftSessionError } from './errors';
+import { EdusoftError, EdusoftHttpError, EdusoftLoginError, EdusoftPostbackError, EdusoftSessionError } from './errors';
 import { findAllByTag, parseHtml } from './html';
 import { HttpSession, MemoryCookieJar, type CookieJarLike, type HttpResponse } from './http';
 import {
@@ -62,6 +62,7 @@ import {
   extractFormState,
   getFormControlByNameSuffix,
   hasLoginPasswordField,
+  detectPostbackError,
   parseAutoPostBackTarget,
   type FieldOverrides,
   type FormState,
@@ -79,6 +80,8 @@ export interface EdusoftClientOptions {
   cookieJar?: CookieJarLike;
   timeoutMs?: number;
   userAgent?: string;
+  /** Permits requests that can change server state. Off by default (ADR 0006). */
+  allowWrites?: boolean;
 }
 
 export interface RawPage {
@@ -187,6 +190,7 @@ export class EdusoftClient {
       cookieJar,
       timeoutMs: options.timeoutMs,
       userAgent: options.userAgent,
+      allowWrites: options.allowWrites,
     });
     this.ajax = new AjaxProClient(this.http, { timeoutMs: options.timeoutMs });
   }
@@ -351,6 +355,8 @@ export class EdusoftClient {
     const data = buildPostData(form, overrides, postOptions);
     const action = new URL(form.action || './Default.aspx', currentUrl ?? this.http.resolve(pagePath(slug))).toString();
     const response = await this.http.postForm(action, data);
+    const rejected = detectPostbackError(response.body);
+    if (rejected) throw new EdusoftPostbackError(rejected, response.url);
     this.ensureOk(response);
     this.assertNotLoginPage(response.body, response.url);
     return { html: response.body, url: response.url, form };

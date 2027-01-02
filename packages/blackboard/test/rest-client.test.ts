@@ -41,7 +41,7 @@ afterAll(() => {
 });
 
 function newRest(fetchImpl?: FetchLike, options: { key?: string; secret?: string } = {}): BlackboardRestClient {
-  return new BlackboardRestClient({
+  return new BlackboardRestClient({ allowWrites: true,
     baseUrl,
     key: options.key ?? apiKey,
     secret: options.secret ?? apiSecret,
@@ -146,7 +146,7 @@ describe('BlackboardRestClient OAuth token flow', () => {
       });
     };
 
-    const rest = new BlackboardRestClient({
+    const rest = new BlackboardRestClient({ allowWrites: true,
       baseUrl: 'http://emulator.invalid',
       key: 'demo-key',
       secret: 'demo-secret',
@@ -193,7 +193,7 @@ describe('BlackboardRestClient OAuth token flow', () => {
       });
     };
 
-    const rest = new BlackboardRestClient({
+    const rest = new BlackboardRestClient({ allowWrites: true,
       baseUrl: 'http://emulator.invalid',
       key: 'demo-key',
       secret: 'demo-secret',
@@ -300,7 +300,7 @@ describe('BlackboardRestClient error handling', () => {
       });
     };
 
-    const rest = new BlackboardRestClient({
+    const rest = new BlackboardRestClient({ allowWrites: true,
       baseUrl: 'http://emulator.invalid',
       key: 'demo-key',
       secret: 'demo-secret',
