@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { BlackboardRestClient, BlackboardStudentClient, BlackboardWriteBlockedError, isReadPost } from '../src';
+import { BlackboardRestClient, BlackboardStudentClient, BlackboardWriteBlockedError, isReadGet, isReadPost } from '../src';
 
 const HOST = 'http://blackboard.test';
 
@@ -19,6 +19,23 @@ describe('blackboard write lock', () => {
     await expect(
       client.fetchAuthenticated('/webapps/assignment/uploadAssignment?action=submit', { method: 'POST', body: 'a=1' }),
     ).rejects.toThrow(BlackboardWriteBlockedError);
+  });
+
+  test('blocks GET links that change state, before anything is sent', async () => {
+    let sent = 0;
+    const client = new BlackboardStudentClient({ baseUrl: HOST, fetch: async () => { sent += 1; return new Response(''); } });
+    const tabs = '/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1';
+    for (const path of [
+      tabs + '&forwardUrl=detach_module%2F_59_1%2F',
+      '/webapps/assignment/uploadAssignment?action=newAttempt&course_id=_1_1',
+      '/webapps/calendar/calendarFeed/url',
+      '/webapps/anything/else',
+    ]) {
+      await expect(client.fetchAuthenticated(path)).rejects.toThrow(BlackboardWriteBlockedError);
+    }
+    expect(sent).toBe(0);
+    expect(isReadGet(HOST + tabs)).toBe(true);
+    expect(isReadGet(HOST + '/webapps/blackboard/execute/taskEditList?returnUrl=' + tabs + '&tabId=_1_1&forwardUrl=index.jsp')).toBe(true);
   });
 
   test('allows only the known read posts', () => {

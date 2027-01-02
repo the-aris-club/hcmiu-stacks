@@ -19,6 +19,7 @@ Vocabulary shared across `@hcmiu/edusoft`, `@hcmiu/blackboard`, tests, and docum
 
 - **Write** — A request that can change state on a target system. Refused unless the caller opted in.
 - **Read POST** — A POST known to change nothing (login, filtering, search). Any unrecognised POST counts as a write.
+- **Read page** — A Blackboard web page and action known to change nothing when opened. Opening anything else counts as a write.
 
 ## Coverage terms
 

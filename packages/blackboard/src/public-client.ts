@@ -1,5 +1,5 @@
 import { BlackboardError, BlackboardHttpError, BlackboardLoginError, BlackboardSessionError, BlackboardWriteBlockedError } from './errors';
-import { isReadPost } from './write-guard';
+import { isReadGet, isReadPost } from './write-guard';
 import { MemoryCookieJar, type CookieJarLike } from './http';
 import { parseCatalogPage, parseGuestLoginPage, type CatalogPage, type GuestLoginPage } from './pages/catalog';
 import { buildLoginFormBody, parseLoginPage, type LoginPage } from './pages/login';
@@ -464,9 +464,10 @@ export class BlackboardClient {
   /** Sends one HTTP request without following redirects, storing any Set-Cookie headers. */
   private async sendOnce(url: string, init: RawRequestInit): Promise<FetchResult> {
     const method = (init.method ?? 'GET').toUpperCase();
-    if (!this.allowWrites && method !== 'GET' && method !== 'HEAD') {
+    if (!this.allowWrites) {
       const body = init.body instanceof URLSearchParams ? init.body.toString() : typeof init.body === 'string' ? init.body : '';
-      if (method !== 'POST' || !isReadPost(url, body)) throw new BlackboardWriteBlockedError(method, url);
+      const read = method === 'GET' || method === 'HEAD' ? isReadGet(url) : method === 'POST' && isReadPost(url, body);
+      if (!read) throw new BlackboardWriteBlockedError(method, url);
     }
     const headers = this.mergeHeaders(init);
     const cookieHeader = this.cookieJar.getCookieHeader(url);
