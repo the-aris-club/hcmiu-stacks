@@ -12,4 +12,4 @@ Uses the default five-role triage vocabulary (`needs-triage`, `needs-info`, `rea
 
 ### Domain docs
 
-Single-context layout (root `GLOSSARY.md` + `docs/adr/`). See `docs/agents/domain.md`.
+Multi-context layout: `GLOSSARY-MAP.md` lists the contexts, and every app and package has its own `AGENTS.md` and `GLOSSARY.md`. Read both before working in one, and create both when adding one. See `docs/agents/domain.md`.
