@@ -17,6 +17,14 @@ build
 .env.*
 !.env.example
 
+# live captures and session data stay local
+captures/
+evidence/
+*.har
+cookies.txt
+*.cookies
+storage-state*.json
+
 # misc
 .DS_Store
 *.log
