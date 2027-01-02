@@ -2,7 +2,7 @@
 
 This is the original prompt used to chart the planning map. The live map in GitHub Issues supersedes it wherever they differ.
 
-Paste everything below into a new session, in the `hcmiu-stacks` repository, on an up-to-date `main`. Once the map has enough decisions, turn the first slice into a spec and tickets before writing code.
+Paste everything below into a new session, in the `hocxa-lms` repository, on an up-to-date `main`. Once the map has enough decisions, turn the first slice into a spec and tickets before writing code.
 
 ---
 
@@ -25,7 +25,7 @@ The plan is complete when it has: a domain model, architecture ADRs, a feature m
 
 ## Existing assets and their limits
 
-- `@hcmiu/edusoft`, `@hcmiu/blackboard`: clients, parsers, emulators. Use them as behaviour documentation, fixtures and **data import adapters**. They are not a base for the new backend.
+- `@hocxa/edusoft`, `@hocxa/blackboard`: clients, parsers, emulators. Use them as behaviour documentation, fixtures and **data import adapters**. They are not a base for the new backend.
 - Live observation comes from **one student account** only. Nothing is known about the instructor or administrator side of Edusoft.
 - The public Learn REST spec (4001.7.0: 198 paths, 140 definitions) is a good reference for an all-role LMS model, but has not been observed on HCMIU (3900.13).
 - Edusoft's course registration rules live on the server. We see response codes and messages, **not the rules**.

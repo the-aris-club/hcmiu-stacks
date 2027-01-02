@@ -1,6 +1,6 @@
 # Edusoft
 
-Vocabulary of `@hcmiu/edusoft`: the Edusoft portal, its WebForms and AjaxPro protocols, and course registration as the portal exposes it. Shared terms are in the [root glossary](../../GLOSSARY.md).
+Vocabulary of `@hocxa/edusoft`: the Edusoft portal, its WebForms and AjaxPro protocols, and course registration as the portal exposes it. Shared terms are in the [root glossary](../../GLOSSARY.md).
 
 ## Language
 

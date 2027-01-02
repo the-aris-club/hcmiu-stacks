@@ -42,7 +42,7 @@ const stamp = (d: Date): string =>
 const text = (value: string): string => value.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n|\r/g, '\\n');
 
 export function calendarToIcs(events: CalendarEvent[], now = new Date()): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//hcmiu-stacks//blackboard//EN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//hocxa-lms//blackboard//EN'];
   for (const event of events) {
     const start = new Date(event.start);
     const end = new Date(event.end || event.start);

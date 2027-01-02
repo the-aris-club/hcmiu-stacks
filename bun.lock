@@ -3,10 +3,10 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "hcmiu-stacks",
+      "name": "hocxa-lms",
       "dependencies": {
-        "@hcmiu/blackboard": "workspace:*",
-        "@hcmiu/edusoft": "workspace:*",
+        "@hocxa/blackboard": "workspace:*",
+        "@hocxa/edusoft": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "^1.5.0",
@@ -15,18 +15,18 @@
       },
     },
     "packages/blackboard": {
-      "name": "@hcmiu/blackboard",
+      "name": "@hocxa/blackboard",
       "version": "0.1.0",
     },
     "packages/edusoft": {
-      "name": "@hcmiu/edusoft",
+      "name": "@hocxa/edusoft",
       "version": "0.1.0",
     },
   },
   "packages": {
-    "@hcmiu/blackboard": ["@hcmiu/blackboard@workspace:packages/blackboard"],
+    "@hocxa/blackboard": ["@hocxa/blackboard@workspace:packages/blackboard"],
 
-    "@hcmiu/edusoft": ["@hcmiu/edusoft@workspace:packages/edusoft"],
+    "@hocxa/edusoft": ["@hocxa/edusoft@workspace:packages/edusoft"],
 
     "@turbo/darwin-64": ["@turbo/darwin-64@2.11.18", "", { "os": "darwin", "cpu": "x64" }, "sha512-BiZA5zR5CTvaRsRb0KsIVNKrAyGffCv6x041VPmv3daolZ0sSfndlm6L2Mcp/nvsmum+JxXjog7C77w+6n18Gw=="],
 

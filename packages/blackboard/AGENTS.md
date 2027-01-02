@@ -1,4 +1,4 @@
-# @hcmiu/blackboard
+# @hocxa/blackboard
 
 Public, student and REST clients, parsers and synthetic emulator for Blackboard Learn. Vocabulary: [GLOSSARY.md](GLOSSARY.md).
 
@@ -12,7 +12,7 @@ Run from this folder:
 
 ## Boundaries
 
-- No runtime dependencies, and no import from `@hcmiu/edusoft`.
+- No runtime dependencies, and no import from `@hocxa/edusoft`.
 - Tests reach loopback only; `scripts/test-guard.ts` blocks every other host. Never point code or tests at the live site.
 - Writes throw unless the client is built with `allowWrites: true`, which is for emulators only. GET is not assumed safe on the web interface: a new page, action or read POST must be added to `src/write-guard.ts` before it works ([ADR 0006](../../docs/adr/0006-write-lock-and-all-role-scope.md)).
 - Keep the student web client and the REST client separate; they use different sessions and evidence ([ADR 0004](../../docs/adr/0004-blackboard-public-rest-boundary.md), [ADR 0005](../../docs/adr/0005-blackboard-authenticated-student-layer.md)).

@@ -22,7 +22,7 @@ The live session confirmed several contracts that were previously inferred or bl
 
 ## Decision
 
-Add an explicit authenticated student web layer to `@hcmiu/blackboard`:
+Add an explicit authenticated student web layer to `@hocxa/blackboard`:
 
 1. **Student client** (`student-client.ts`):
    - `BlackboardStudentClient` extends `BlackboardClient` and reuses its cookie jar, redirect handling, and login guard; it does not reuse or conflate the Learn REST client.

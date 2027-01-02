@@ -44,7 +44,7 @@ function at(day: number, time: string): Date {
 
 /** One weekly event per slot. Slots without dates or period times are skipped. */
 export function scheduleToIcs(page: Pick<SchedulePage, 'slots'>, periods: PeriodTimes = HCMIU_PERIODS, now = new Date()): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//hcmiu-stacks//edusoft//EN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//hocxa-lms//edusoft//EN'];
   for (const slot of page.slots) {
     const from = parseDate(slot.startDate);
     const to = parseDate(slot.endDate);

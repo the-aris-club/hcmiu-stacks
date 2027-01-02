@@ -1,4 +1,4 @@
-# @hcmiu/edusoft
+# @hocxa/edusoft
 
 Client, parsers and synthetic emulator for the Edusoft portal. Vocabulary: [GLOSSARY.md](GLOSSARY.md).
 
@@ -12,7 +12,7 @@ Run from this folder:
 
 ## Boundaries
 
-- No runtime dependencies, and no import from `@hcmiu/blackboard`.
+- No runtime dependencies, and no import from `@hocxa/blackboard`.
 - Tests reach loopback only; `scripts/test-guard.ts` blocks every other host. Never point code or tests at the live portal.
 - Writes throw unless the client is built with `allowWrites: true`, which is for emulators only. A new read POST must be added to `src/write-guard.ts` before it works ([ADR 0006](../../docs/adr/0006-write-lock-and-all-role-scope.md)).
 - Label behaviour as observed, inferred, synthetic or unknown, and update [the research notes](../../docs/research/edusoft.md) and [coverage matrix](../../docs/coverage.md) when it changes.
