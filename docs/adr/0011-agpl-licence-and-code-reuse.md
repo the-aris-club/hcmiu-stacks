@@ -1,6 +1,6 @@
 # ADR 0011: AGPL-3.0-or-later, paid services instead of paid licences
 
-- Status: Being replaced. The platform is no longer AGPL; see [ADR 0014](0014-adoption-and-customisation.md) and [the licence ticket](https://github.com/the-aris-club/hocxa-lms/issues/45). Until that is settled, copy no GPL or AGPL code. The rules on permissive sources, recording copied code, and Edusoft and Blackboard still apply.
+- Status: Replaced by [ADR 0015](0015-source-available-licence-and-code-reuse.md)
 - Date: 2027-01-02
 
 ## Context

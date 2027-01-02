@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2027-01-02
 - Builds on: [ADR 0010](0010-self-contained-installations.md), [ADR 0012](0012-technology-stack-and-replaceable-services.md), [ADR 0013](0013-domain-model-and-record-ownership.md)
-- Changes: [ADR 0011](0011-agpl-licence-and-code-reuse.md), whose replacement is being decided in [Choose the commercial licence and revise the code reuse policy](https://github.com/the-aris-club/hocxa-lms/issues/45)
+- Changes: [ADR 0011](0011-agpl-licence-and-code-reuse.md), since replaced by [ADR 0015](0015-source-available-licence-and-code-reuse.md)
 
 ## Context
 

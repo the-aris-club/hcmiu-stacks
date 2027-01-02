@@ -23,15 +23,16 @@ The platform is a commercial product whose source is public. No existing licence
 
 **If the project stops**
 
-- The project has stopped when the rights holder archives it, or when a reported serious vulnerability stays unfixed for 12 months.
-- Every university that ever signed a paid contract may then remove the key check and run and change the platform for its own use, permanently and without asking.
+- It counts as stopped when the rights holder archives it, or when a reported serious vulnerability stays unfixed for 12 months and for 60 more days after a university's final notice.
+- Every university that has paid for at least one year, and was not terminated for its own breach, may then remove the key check and run and change the platform for its own use, permanently and without asking.
+- If nobody answers a university's written request for 90 days, and a second one for 90 more, its licence renews itself free of charge until a person puts a new update on the default branch. It then has until the end of the term, and at least 60 days, to sign again.
 - Publishing or selling it still needs the whole project to be bought. A new owner must honour those universities' rights.
 
 **Ownership and contributions**
 
 - The owner holds the copyright personally until a company exists, then transfers it before the first paid contract. The Aris Club is a brand name, not a legal party.
 - Contributors keep their copyright and sign a contributor agreement once. It lets the project relicense, sell and transfer their work, without payment. It replaces the Developer Certificate of Origin. No outside pull request is merged before it exists.
-- AI-written code is accepted when a person answers for it.
+- AI-written code is accepted when a person answers for it. The human design and decisions behind it are recorded, because Vietnamese law protects AI-assisted work only where a person contributed decisively.
 
 **Code reuse**
 
@@ -46,7 +47,8 @@ Rejected: a contributor copyright assignment (a heavier demand than the project 
 
 ## Consequences
 
-- Universities' rights if the project stops do not depend on anyone being available to issue a key.
+- Universities' rights if the project stops or goes silent do not depend on anyone being available to issue a key. The software therefore needs a self-renewal that works without one; its design belongs to [Decide the system architecture and module boundaries](https://github.com/the-aris-club/hocxa-lms/issues/23).
+- One neglected vulnerability can end licence income for good, so open serious reports must be tracked against the 12-month limit.
 - Unlicensed operation may go unnoticed, because installations report nothing.
 - An offline installer that contains Stalwart or ClamAV would make the project their distributor, with duties to supply source. Stalwart's default image also contains files that may not be redistributed.
 - Most ready-made LMS screens can no longer be copied; Paragon, Instructure UI, the Moodle App, Sakai, OpenOlat and Artemis remain usable.
