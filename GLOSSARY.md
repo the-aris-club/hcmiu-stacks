@@ -37,6 +37,9 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 
 - **Public instance** — The openly hosted copy of the platform that anyone can use with seed data. It represents a fictional university.
 - **Installation** — A copy of the platform that a university runs itself, holding that university's own data.
+- **Bundled service** — A supporting service, such as the mail server or file storage, that ships with every installation and runs on the university's own machines.
+- **External provider** — A third-party service a university already uses, such as Microsoft 365 or Google Workspace. The platform never needs one to operate.
+- **Integration** — An optional connection through which an installation carries out tasks at an external provider. Off until an administrator turns it on.
 - **Seed data** — The prepared data a public instance starts with: synthetic, or public data whose licence allows the use. Never personal data about real people.
 - **Written permission** — A document signed by someone with authority at a university that names the data, systems, purpose, duration and responsible party it allows.
 - **Old system** — A system a university used before the platform, such as Edusoft or Blackboard at HCMIU. The platform never needs one to operate.
