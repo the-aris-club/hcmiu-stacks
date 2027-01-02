@@ -35,6 +35,7 @@ Vocabulary shared by every app and package, plus the terms of the platform itsel
 
 ## Platform terms
 
+- **Hocxa** — The name of the platform, written "Học Xá" in Vietnamese text. Its sites are named by function, never with brands of their own, and an installation shows its university's identity first.
 - **Public instance** — The openly hosted copy of the platform that anyone can use with seed data. It represents a fictional university.
 - **Installation** — A copy of the platform that a university runs itself, holding that university's own data.
 - **Bundled service** — A supporting service, such as the mail server or file storage, that ships with every installation and runs on the university's own machines.

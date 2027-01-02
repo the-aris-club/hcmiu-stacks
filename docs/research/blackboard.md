@@ -1,7 +1,7 @@
 # Blackboard Learn (HCMIU) — Reverse-Engineering Notes
 
 Target: `https://blackboard.hcmiu.edu.vn/` (HCMIU-branded Blackboard Learn front end plus Learn REST API).  
-Package: [`@hcmiu/blackboard`](../../packages/blackboard).
+Package: [`@hocxa/blackboard`](../../packages/blackboard).
 
 Status date: 2027-01-01.
 

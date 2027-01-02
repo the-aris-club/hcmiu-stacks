@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-Issues and specs for this repo live in GitHub Issues (`the-aris-club/hcmiu-stacks`) via `gh`. See `docs/agents/issue-tracker.md`.
+Issues and specs for this repo live in GitHub Issues (`the-aris-club/hocxa-lms`) via `gh`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

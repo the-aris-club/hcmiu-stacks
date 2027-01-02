@@ -20,5 +20,5 @@ Rejected: a read-only overlay as the first phase, two-way synchronisation, and b
 ## Consequences
 
 - The first release does not show HCMIU students their real timetable or grades.
-- `@hcmiu/edusoft` and `@hcmiu/blackboard` stay separate libraries; the platform does not depend on them at runtime.
+- `@hocxa/edusoft` and `@hocxa/blackboard` stay separate libraries; the platform does not depend on them at runtime.
 - The platform must carry the work of running accounts itself: activation, recovery and security.

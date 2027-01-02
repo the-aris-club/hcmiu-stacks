@@ -1,5 +1,5 @@
 {
-  "name": "hcmiu-stacks",
+  "name": "hocxa-lms",
   "private": true,
   "packageManager": "bun@1.5.0",
   "workspaces": [
@@ -15,8 +15,8 @@
     "scan-secrets": "bun run scripts/scan-secrets.ts"
   },
   "dependencies": {
-    "@hcmiu/blackboard": "workspace:*",
-    "@hcmiu/edusoft": "workspace:*"
+    "@hocxa/blackboard": "workspace:*",
+    "@hocxa/edusoft": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

@@ -1,7 +1,7 @@
 # Edusoft (HCMIU) — Reverse-Engineering Notes
 
 Target: `https://edusoftweb.hcmiu.edu.vn/default.aspx` (ASP.NET WebForms + AjaxPro academic portal).  
-Package: [`@hcmiu/edusoft`](../../packages/edusoft).
+Package: [`@hocxa/edusoft`](../../packages/edusoft).
 
 Status date: 2026-12-29.
 

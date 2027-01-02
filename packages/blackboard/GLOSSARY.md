@@ -1,6 +1,6 @@
 # Blackboard
 
-Vocabulary of `@hcmiu/blackboard`: the Blackboard Learn public pages, student web interface and REST API. Shared terms are in the [root glossary](../../GLOSSARY.md).
+Vocabulary of `@hocxa/blackboard`: the Blackboard Learn public pages, student web interface and REST API. Shared terms are in the [root glossary](../../GLOSSARY.md).
 
 ## Language
 

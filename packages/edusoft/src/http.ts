@@ -217,7 +217,7 @@ export interface HttpClientOptions {
   allowWrites?: boolean;
 }
 
-const DEFAULT_USER_AGENT = '@hcmiu/edusoft/0.1 (+clean-room protocol client)';
+const DEFAULT_USER_AGENT = '@hocxa/edusoft/0.1 (+clean-room protocol client)';
 
 export class HttpSession {
   readonly baseUrl: string;
